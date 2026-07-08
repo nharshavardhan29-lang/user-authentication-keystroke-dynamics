@@ -1,0 +1,11 @@
+# Secrets — never commit
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Trained per-user models (regenerate via /api/retrain or enrollment)
+user_models/*.pkl

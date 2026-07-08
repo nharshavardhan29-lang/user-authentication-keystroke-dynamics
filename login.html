@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SecureBank — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-900:#1e3a8a;
+  --blue-bg:rgba(37,99,235,.07);--blue-border:rgba(37,99,235,.18);
+  --green:#10b981;--green-bg:rgba(16,185,129,.08);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.08);
+  --bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;
+  --border:#e2e8f0;--border-2:#cbd5e1;
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:10px;--rl:16px;
+  --shadow-xl:0 20px 25px -5px rgba(0,0,0,.07),0 8px 10px -6px rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(37,99,235,.09),transparent),
+    linear-gradient(rgba(37,99,235,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(37,99,235,.025) 1px,transparent 1px);
+  background-size:100%,36px 36px,36px 36px;
+}
+.wrap{width:100%;max-width:430px;position:relative}
+
+.brand{text-align:center;margin-bottom:28px}
+.brand-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:54px;height:54px;border-radius:15px;margin-bottom:14px;
+  background:linear-gradient(145deg,var(--blue),var(--blue-900));
+  box-shadow:0 4px 16px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.15)
+}
+.brand-icon svg{width:26px;height:26px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand h1{font-size:1.55rem;font-weight:800;letter-spacing:-.5px;color:var(--text)}
+.brand h1 em{color:var(--blue);font-style:normal}
+.brand p{font-size:.8rem;color:var(--text-3);margin-top:5px}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);padding:30px 32px;
+  box-shadow:var(--shadow-xl),0 0 0 1px rgba(0,0,0,.02)
+}
+.card-head{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:22px}
+
+.fg{margin-bottom:16px}
+.lbl{display:block;font-size:.7rem;font-weight:600;color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.inp{
+  width:100%;padding:10px 13px;font-family:var(--font);font-size:.9rem;
+  color:var(--text);background:var(--surface-2);border:1.5px solid var(--border);
+  border-radius:var(--r);transition:border-color .15s,box-shadow .15s,background .15s;outline:none
+}
+.inp:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.inp::placeholder{color:var(--text-3)}
+
+.bio-section{
+  margin-top:20px;padding:18px;
+  background:linear-gradient(135deg,rgba(37,99,235,.05),rgba(37,99,235,.02));
+  border:1.5px solid var(--blue-border);border-radius:var(--r)
+}
+.bio-head{
+  font-size:.68rem;font-weight:700;color:var(--blue);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;
+  display:flex;align-items:center;gap:6px
+}
+.bio-head-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.phrase-display{
+  background:#fff;border:1px solid var(--border);border-left:3px solid var(--blue);
+  border-radius:8px;padding:11px 14px;font-size:.8rem;color:var(--text-2);
+  line-height:1.75;margin-bottom:10px;font-style:italic
+}
+.ta{
+  width:100%;padding:10px 13px;font-family:var(--font);font-size:.86rem;
+  color:var(--text);background:#fff;border:1.5px solid var(--border);
+  border-radius:var(--r);resize:none;transition:border-color .15s,box-shadow .15s;
+  outline:none;line-height:1.65
+}
+.ta:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.ta::placeholder{color:var(--text-3)}
+
+.ks-bar{
+  display:flex;align-items:center;gap:8px;margin-top:10px;
+  padding:8px 12px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:8px;font-size:.72rem;color:var(--text-3)
+}
+.ks-dot{width:8px;height:8px;border-radius:50%;background:var(--border-2);flex-shrink:0;transition:all .3s}
+.ks-dot.active{background:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.2);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.divider{height:1px;background:var(--border);margin:22px 0}
+
+.btn-primary{
+  width:100%;padding:12px;font-family:var(--font);font-size:.9rem;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  border:none;border-radius:var(--r);cursor:pointer;letter-spacing:.01em;
+  box-shadow:0 2px 10px rgba(37,99,235,.3),inset 0 1px 0 rgba(255,255,255,.1);
+  transition:all .15s
+}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,.4)}
+.btn-primary:active:not(:disabled){transform:translateY(0)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+.msg{
+  display:none;margin-top:12px;padding:10px 14px;
+  border-radius:var(--r);font-size:.79rem;text-align:center;line-height:1.5
+}
+.msg-success{background:var(--green-bg);border:1px solid rgba(16,185,129,.2);color:#047857}
+.msg-error{background:var(--red-bg);border:1px solid rgba(239,68,68,.2);color:#dc2626}
+.msg-info{background:var(--blue-bg);border:1px solid var(--blue-border);color:var(--blue)}
+
+.foot{text-align:center;margin-top:18px;font-size:.79rem;color:var(--text-3)}
+.foot a{color:var(--blue);text-decoration:none;font-weight:600}
+.foot a:hover{text-decoration:underline}
+
+.sec-note{display:flex;align-items:center;justify-content:center;gap:5px;
+  margin-top:12px;font-size:.69rem;color:var(--text-3)}
+.sec-note-dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* Waveform canvas */
+#waveCanvas{
+  display:block;width:100%;height:72px;border-radius:8px;
+  background:var(--surface-2);border:1px solid var(--border);margin-top:8px
+}
+
+/* Bot detection warning */
+.bot-warn{
+  display:none;margin-top:6px;padding:7px 12px;
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);
+  border-radius:8px;font-size:.72rem;color:#92400e;
+  display:flex;align-items:center;gap:7px
+}
+.bot-warn.show{display:flex}
+
+/* Impersonation demo panel */
+.demo-toggle{
+  margin-top:16px;text-align:center;font-size:.72rem;color:var(--text-3);cursor:pointer;
+  user-select:none
+}
+.demo-toggle:hover{color:var(--blue)}
+.demo-panel{
+  display:none;margin-top:10px;padding:16px;
+  background:rgba(239,68,68,.04);border:1.5px dashed rgba(239,68,68,.3);
+  border-radius:var(--r)
+}
+.demo-panel.open{display:block}
+.demo-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;
+  background:#fef2f2;border:1px solid rgba(239,68,68,.3);border-radius:20px;
+  font-size:.68rem;font-weight:700;color:#dc2626;margin-bottom:10px
+}
+.demo-steps{font-size:.74rem;color:var(--text-2);line-height:1.8;margin-bottom:10px}
+.demo-active-banner{
+  display:none;padding:8px 12px;background:#fef2f2;
+  border:1.5px solid rgba(239,68,68,.4);border-radius:8px;
+  font-size:.78rem;font-weight:600;color:#dc2626;text-align:center;margin-bottom:10px
+}
+.demo-caught{
+  display:none;padding:12px;background:rgba(16,185,129,.08);
+  border:1.5px solid rgba(16,185,129,.3);border-radius:var(--r);
+  text-align:center;font-size:.85rem;color:#047857;font-weight:700;margin-top:10px
+}
+.demo-caught.show{display:block}
+
+/* Risk meter */
+.risk-meter{margin-top:10px}
+.risk-meter-label{display:flex;justify-content:space-between;font-size:.68rem;
+  color:var(--text-3);margin-bottom:4px}
+.risk-track{
+  height:6px;border-radius:3px;
+  background:linear-gradient(90deg,#10b981,#f59e0b,#ef4444);
+  position:relative;overflow:visible
+}
+.risk-marker{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  width:12px;height:12px;border-radius:50%;background:#fff;
+  border:2.5px solid var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.2);
+  transition:left .3s ease;left:0%
+}
+.risk-val{text-align:center;font-family:var(--mono);font-size:.75rem;
+  color:var(--text-2);margin-top:5px}
+
+/* Anomaly breakdown */
+.anomaly-panel{
+  margin-top:14px;border:1.5px solid var(--red-border);
+  border-radius:var(--r);overflow:hidden
+}
+.anomaly-header{
+  background:var(--red-bg);padding:10px 14px;font-size:.75rem;
+  font-weight:700;color:#dc2626;display:flex;align-items:center;gap:7px
+}
+.anomaly-table{width:100%;border-collapse:collapse;font-size:.75rem}
+.anomaly-table th{
+  padding:7px 12px;text-align:left;font-size:.67rem;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.06em;background:var(--surface-2);
+  border-bottom:1px solid var(--border)
+}
+.anomaly-table td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text-2)}
+.anomaly-table tr:last-child td{border-bottom:none}
+.flagged-row td{color:var(--text)}
+.z-badge{
+  display:inline-block;padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:.72rem
+}
+.z-ok{background:var(--green-bg);color:#047857}
+.z-warn{background:rgba(245,158,11,.1);color:#92400e}
+.z-bad{background:var(--red-bg);color:#dc2626}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8V6a5 5 0 0110 0v2"/><circle cx="12" cy="14" r="1.5" fill="white" stroke="none"/></svg>
+    </div>
+    <h1>Secure<em>Bank</em></h1>
+    <p>Protected by keystroke biometric authentication</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head">Sign in to your account</div>
+    <div class="fg">
+      <label class="lbl" for="username">Username</label>
+      <input class="inp" type="text" id="username" placeholder="Enter your username" autocomplete="off"/>
+    </div>
+    <div class="fg" style="margin-bottom:0">
+      <label class="lbl" for="password">Password</label>
+      <input class="inp" type="password" id="password" placeholder="Enter your password" autocomplete="off"/>
+    </div>
+
+    <div id="bioSection" style="display:none">
+      <div class="bio-section">
+        <div class="bio-head">
+          <span class="bio-head-dot"></span>
+          Biometric verification required
+        </div>
+        <div class="phrase-display">The quick brown fox jumps over the lazy dog. This pangram contains all letters of the alphabet and helps create your unique typing pattern for secure banking access.</div>
+        <textarea class="ta" id="bioPhrase" placeholder="Type the phrase above exactly..." rows="4" autocomplete="off" spellcheck="false"></textarea>
+        <canvas id="waveCanvas" width="800" height="72"></canvas>
+        <div class="bot-warn" id="botWarn" style="display:none">⚠ Suspiciously uniform typing — possible automation detected (CV: <span id="botCvVal">—</span>)</div>
+        <div class="risk-meter" id="riskMeter" style="display:none">
+          <div class="risk-meter-label"><span>Safe</span><span>Risk Score</span><span>Anomaly</span></div>
+          <div class="risk-track"><div class="risk-marker" id="riskMarker"></div></div>
+          <div class="risk-val" id="riskVal">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="anomalyPanel" class="anomaly-panel" style="display:none">
+      <div class="anomaly-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Biometric mismatch — feature analysis
+      </div>
+      <table class="anomaly-table">
+        <thead><tr><th>Feature</th><th>Your Value</th><th>Baseline</th><th>Deviation</th></tr></thead>
+        <tbody id="anomalyBody"></tbody>
+      </table>
+    </div>
+
+    <div class="ks-bar">
+      <div class="ks-dot" id="ksDot"></div>
+      <span id="ksTxt">Enter your credentials to begin</span>
+    </div>
+
+    <div class="divider"></div>
+    <button class="btn-primary" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="foot">New here? <a href="/register">Create an account</a></div>
+  <div class="sec-note"><span class="sec-note-dot"></span>256-bit encrypted &nbsp;·&nbsp; Session secured</div>
+
+  <!-- Impersonation Attack Demo -->
+  <div class="demo-toggle" onclick="toggleDemo()">🎭 Show Impersonation Attack Demo</div>
+  <div class="demo-panel" id="demoPanel">
+    <div class="demo-badge">🔴 DEMO MODE — Impersonation Attack Simulator</div>
+    <div class="demo-active-banner" id="demoActiveBanner">
+      ⚠ ATTACKER MODE ACTIVE — You know the password, but your typing pattern will give you away
+    </div>
+    <div class="demo-steps">
+      <b>How to demo this feature:</b><br>
+      1. Enter a valid username &amp; password of an enrolled user<br>
+      2. Type the biometric phrase — but let someone <em>else</em> type it (or type unnaturally)<br>
+      3. Click Sign In — the system should detect the biometric mismatch &amp; block access<br>
+      4. Watch the feature analysis show exactly which patterns didn't match
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--text-2);cursor:pointer">
+      <input type="checkbox" id="demoModeChk" onchange="setDemoMode(this.checked)" style="width:15px;height:15px;cursor:pointer">
+      Activate Attacker Mode (shows red banner during login attempt)
+    </label>
+    <div class="demo-caught" id="demoCaught">
+      🎯 Impersonation Attack Blocked!<br>
+      <span style="font-size:.75rem;font-weight:400">The biometric engine detected a typing pattern mismatch and denied access — even though the password was correct.</span>
+    </div>
+  </div>
+</div>
+<script>
+const SKIP = new Set(['Shift','Control','Alt','Meta','CapsLock','Tab','Escape',
+  'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12',
+  'ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown',
+  'Insert','NumLock','ScrollLock','Pause']);
+let ksBuffer=[], ksLastUp=null;
+let baselineStats=null;
+let demoModeActive=false;
+
+// ── Baseline hints ──────────────────────────────────────────────────────────
+document.getElementById('password').addEventListener('blur', ()=>{
+  const u=document.getElementById('username').value.trim();
+  if(u){ document.getElementById('bioSection').style.display='block'; loadBaselineHints(u); }
+});
+
+async function loadBaselineHints(username){
+  try{
+    const res=await fetch(`/api/baseline_hints?username=${encodeURIComponent(username)}`);
+    const d=await res.json();
+    if(d.available){
+      baselineStats=d.stats;
+      document.getElementById('riskMeter').style.display='block';
+      redrawWave(); // re-render with baseline context
+    }
+  }catch(e){}
+}
+
+// ── Risk meter ──────────────────────────────────────────────────────────────
+function updateRiskMeter(keystrokes){
+  if(!baselineStats||keystrokes.length<5) return;
+  const dwells=keystrokes.map(k=>k.dwellTime).filter(v=>v!=null&&v>0);
+  if(!dwells.length) return;
+  const mean=dwells.reduce((a,b)=>a+b,0)/dwells.length;
+  const bs=baselineStats['dwell_mean'];
+  if(!bs||bs.std<2) return;
+  const z=Math.abs(mean-bs.mean)/bs.std;
+  const pct=Math.min(100,(z/5)*100);
+  document.getElementById('riskMarker').style.left=pct+'%';
+  const color=pct<30?'#10b981':pct<60?'#f59e0b':'#ef4444';
+  document.getElementById('riskMarker').style.borderColor=color;
+  document.getElementById('riskVal').textContent=`Risk: ${pct.toFixed(0)}/100  —  Z: ${z.toFixed(2)}σ`;
+  document.getElementById('riskVal').style.color=color;
+}
+
+// ── Canvas waveform with baseline ghost ────────────────────────────────────
+const waveData=[];
+
+function redrawWave(){
+  const canvas=document.getElementById('waveCanvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.offsetWidth*window.devicePixelRatio||canvas.width;
+  const H=canvas.height;
+  ctx.clearRect(0,0,canvas.width,H);
+
+  const MAX_DWELL=350; // ms scale cap
+  const PAD=4;
+  const usableH=H-PAD*2;
+
+  // Baseline safe-zone band
+  if(baselineStats&&baselineStats.dwell_mean){
+    const bsMean=baselineStats.dwell_mean.mean;
+    const bsStd =Math.max(baselineStats.dwell_mean.std,8);
+    const toY=v=>H-PAD-Math.min(usableH,Math.max(2,(v/MAX_DWELL)*usableH));
+    const yMean =toY(bsMean);
+    const yLow  =toY(Math.max(0,bsMean-bsStd));
+    const yHigh =toY(bsMean+bsStd);
+    // ±1σ green band
+    ctx.fillStyle='rgba(16,185,129,.1)';
+    ctx.fillRect(0,yHigh,canvas.width,yLow-yHigh);
+    // Baseline mean dotted line
+    ctx.save();
+    ctx.strokeStyle='rgba(16,185,129,.55)';
+    ctx.lineWidth=1.5;
+    ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.moveTo(0,yMean); ctx.lineTo(canvas.width,yMean); ctx.stroke();
+    ctx.restore();
+  }
+
+  if(!waveData.length) return;
+  const BAR_W=7, GAP=2, TOTAL=(BAR_W+GAP);
+  const visible=Math.floor(canvas.width/TOTAL);
+  const recent=waveData.slice(-visible);
+  const startX=canvas.width-recent.length*TOTAL;
+
+  recent.forEach((dwell,i)=>{
+    const barH=Math.min(usableH,Math.max(3,(dwell/MAX_DWELL)*usableH));
+    const x=startX+i*TOTAL;
+    const y=H-PAD-barH;
+
+    let color;
+    if(!baselineStats||!baselineStats.dwell_mean){
+      const t=Math.min(1,dwell/MAX_DWELL);
+      color=`rgba(${Math.round(37+t*80)},${Math.round(99-t*30)},235,0.85)`;
+    } else {
+      const bsMean=baselineStats.dwell_mean.mean;
+      const bsStd=Math.max(baselineStats.dwell_mean.std,8);
+      const z=Math.abs(dwell-bsMean)/bsStd;
+      color=z<1?'rgba(16,185,129,.85)':z<2.5?'rgba(245,158,11,.85)':'rgba(239,68,68,.85)';
+    }
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.roundRect(x,y,BAR_W,barH,2);
+    ctx.fill();
+  });
+}
+
+function addWaveBar(dwellTime){
+  waveData.push(dwellTime);
+  redrawWave();
+}
+
+// ── Bot detection (client-side) ─────────────────────────────────────────────
+function checkBotLikeness(keystrokes){
+  const dwells=keystrokes.map(k=>k.dwellTime).filter(v=>v!=null&&v>0&&v<1000);
+  if(dwells.length<8) return null;
+  const mean=dwells.reduce((a,b)=>a+b,0)/dwells.length;
+  const std=Math.sqrt(dwells.reduce((a,b)=>a+(b-mean)**2,0)/dwells.length);
+  return {cv:std/mean, isBot:(std/mean)<0.08};
+}
+
+function updateBotUI(keystrokes){
+  const result=checkBotLikeness(keystrokes);
+  const warn=document.getElementById('botWarn');
+  if(!result) return;
+  document.getElementById('botCvVal').textContent=result.cv.toFixed(3);
+  warn.style.display=result.isBot?'flex':'none';
+}
+
+// ── Keystroke capture ───────────────────────────────────────────────────────
+const bioPhrase=document.getElementById('bioPhrase');
+bioPhrase.addEventListener('focus',()=>{ ksBuffer=[]; ksLastUp=null; });
+document.addEventListener('keydown',e=>{
+  if(SKIP.has(e.key)||e.key.length>1) return;
+  const now=Date.now();
+  let flight=ksLastUp?now-ksLastUp:0;
+  if(flight>1500) flight=0;
+  ksBuffer.push({key:e.key,keyDownTime:now,flightTime:flight,dwellTime:null});
+});
+bioPhrase.addEventListener('keyup',e=>{
+  if(SKIP.has(e.key)) return;
+  const now=Date.now();
+  for(let i=ksBuffer.length-1;i>=0;i--){
+    if(ksBuffer[i].key===e.key&&ksBuffer[i].dwellTime===null){ksBuffer[i].dwellTime=now-ksBuffer[i].keyDownTime;break;}
+  }
+  ksLastUp=now;
+  const done=ksBuffer.filter(k=>k.dwellTime!==null);
+  if(ksBuffer[ksBuffer.length-1]?.dwellTime!=null) addWaveBar(ksBuffer[ksBuffer.length-1].dwellTime);
+  updateRiskMeter(done);
+  updateBotUI(done);
+  const dot=document.getElementById('ksDot');
+  if(dot) dot.className=done.length>0?'ks-dot active':'ks-dot';
+  const t=document.getElementById('ksTxt');
+  if(t) t.textContent=done.length>0?`${done.length} keystrokes captured — biometrics ready`:'Type the phrase above to capture your biometrics';
+});
+
+// ── Impersonation demo ──────────────────────────────────────────────────────
+function toggleDemo(){
+  const panel=document.getElementById('demoPanel');
+  panel.classList.toggle('open');
+  document.querySelector('.demo-toggle').textContent=
+    panel.classList.contains('open')?'🎭 Hide Demo':'🎭 Show Impersonation Attack Demo';
+}
+function setDemoMode(active){
+  demoModeActive=active;
+  document.getElementById('demoActiveBanner').style.display=active?'block':'none';
+  document.getElementById('demoCaught').classList.remove('show');
+}
+
+// ── Login ───────────────────────────────────────────────────────────────────
+async function doLogin(){
+  const username=document.getElementById('username').value.trim();
+  const password=document.getElementById('password').value;
+  const btn=document.getElementById('loginBtn');
+  if(!username||!password){showMsg('Please enter username and password','error');return;}
+  const keystrokes=ksBuffer.filter(k=>k.dwellTime!==null);
+  if(document.getElementById('bioSection').style.display!=='none'&&keystrokes.length<20){
+    showMsg(`Keep typing the phrase — ${keystrokes.length}/20 keystrokes captured`,'info');
+    return;
+  }
+  btn.disabled=true;
+  showMsg(keystrokes.length>=20?'Verifying credentials + biometrics...':'Verifying credentials...','info');
+  try{
+    const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      credentials:'include',body:JSON.stringify({username,password,keystrokes})});
+    const d=await res.json();
+    if(!res.ok||!d.success){
+      showMsg(d.error||'Login failed','error');
+      btn.disabled=false;
+      if(d.feature_analysis&&d.feature_analysis.length) showAnomalyPanel(d.feature_analysis);
+      // Demo mode: show "caught" celebration if biometric blocked
+      if(demoModeActive&&d.keystrokeStatus==='anomaly'){
+        document.getElementById('demoCaught').classList.add('show');
+      }
+      // Bot detection warning from server
+      if(d.bot_detected){
+        const warn=document.getElementById('botWarn');
+        document.getElementById('botCvVal').textContent=d.bot_cv??'—';
+        warn.style.display='flex';
+      }
+      return;
+    }
+    localStorage.setItem('userId',username);
+    if(d.bio_score!=null) localStorage.setItem('lastBioScore',d.bio_score);
+    if(d.feature_analysis) localStorage.setItem('lastBioAnalysis',JSON.stringify(d.feature_analysis));
+    showMsg('Login successful! Redirecting...','success');
+    setTimeout(()=>window.location.href=d.enrolled?'/dashboard':'/enrollment',800);
+  }catch(err){showMsg('Server error. Please retry.','error');btn.disabled=false;}
+}
+
+function showAnomalyPanel(analysis){
+  const panel=document.getElementById('anomalyPanel');
+  const body=document.getElementById('anomalyBody');
+  panel.style.display='block';
+  body.innerHTML=analysis.map(f=>{
+    const zClass=f.z_score<2?'z-ok':f.z_score<3.5?'z-warn':'z-bad';
+    return `<tr class="${f.flagged?'flagged-row':''}">
+      <td style="font-weight:${f.flagged?600:400}">${f.name}</td>
+      <td style="font-family:var(--mono)">${f.current}</td>
+      <td style="font-family:var(--mono);color:var(--text-3)">${f.baseline}</td>
+      <td><span class="z-badge ${zClass}">${f.z_score}σ ${f.flagged?'⚠':''}</span></td>
+    </tr>`;
+  }).join('');
+}
+function showMsg(msg,type){
+  const el=document.getElementById('msg');
+  el.textContent=msg;el.className='msg msg-'+type;el.style.display='block';
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.activeElement!==bioPhrase) doLogin();
+});
+// Redraw wave on resize so canvas dimensions stay correct
+window.addEventListener('resize',redrawWave);
+</script>
+</body>
+</html>

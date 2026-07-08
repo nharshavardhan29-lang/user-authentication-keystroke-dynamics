@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SecureBank — Biometric Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-900:#1e3a8a;
+  --blue-bg:rgba(37,99,235,.07);--blue-border:rgba(37,99,235,.18);
+  --green:#10b981;--green-bg:rgba(16,185,129,.08);--green-border:rgba(16,185,129,.2);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.08);--red-border:rgba(239,68,68,.2);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,.08);
+  --bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;
+  --border:#e2e8f0;--border-2:#cbd5e1;
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:10px;--rl:14px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -1px rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* Nav */
+.nav{
+  position:sticky;top:0;z-index:100;height:58px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 28px;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.05)
+}
+.nav-logo{display:flex;align-items:center;gap:9px}
+.nav-logo-icon{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(145deg,var(--blue),var(--blue-900));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(37,99,235,.3)
+}
+.nav-logo-icon svg{width:16px;height:16px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-logo-text{font-size:1rem;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.nav-logo-text em{color:var(--blue);font-style:normal}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-link{
+  font-size:.82rem;color:var(--text-2);text-decoration:none;padding:5px 10px;
+  border-radius:7px;transition:all .15s;font-weight:500
+}
+.nav-link:hover{background:var(--blue-bg);color:var(--blue)}
+.nav-link.active{background:var(--blue-bg);color:var(--blue);font-weight:600}
+.nav-r{display:flex;align-items:center;gap:10px}
+.auth-badge{
+  padding:4px 10px;border-radius:20px;font-size:.68rem;font-weight:600;
+  display:flex;align-items:center;gap:5px;transition:all .3s
+}
+.auth-badge .dot{width:6px;height:6px;border-radius:50%;transition:all .3s}
+.ab-ok{background:var(--green-bg);color:#047857;border:1px solid var(--green-border)}
+.ab-ok .dot{background:var(--green);box-shadow:0 0 0 2px rgba(16,185,129,.2)}
+.ab-err{background:var(--red-bg);color:#dc2626;border:1px solid var(--red-border)}
+.ab-err .dot{background:var(--red)}
+.ab-warn{background:var(--amber-bg);color:#92400e;border:1px solid rgba(245,158,11,.3)}
+.ab-warn .dot{background:var(--amber)}
+.nav-btn{
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);
+  padding:5px 13px;border-radius:var(--r);font-size:.78rem;cursor:pointer;
+  font-family:var(--font);transition:all .15s;font-weight:500
+}
+.nav-btn:hover{border-color:#fca5a5;color:var(--red)}
+
+/* Main */
+.main{max-width:1100px;margin:0 auto;padding:24px}
+.page-header{margin-bottom:22px}
+.page-header h2{font-size:1.3rem;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.page-header p{font-size:.8rem;color:var(--text-3);margin-top:3px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:20px;box-shadow:var(--shadow)}
+.card-h{font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center}
+
+/* OC-SVM canvas */
+#ocsvmCanvas{border-radius:var(--r);background:var(--surface-2);border:1px solid var(--border);display:block;width:100%}
+.ocsvm-legend{display:flex;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap;font-size:.7rem;color:var(--text-3)}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.ocsvm-score{font-family:var(--mono);font-size:1.2rem;font-weight:700;min-width:50px;text-align:center}
+
+/* Comparison table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:.78rem}
+.cmp-table th{padding:7px 10px;text-align:left;font-size:.67rem;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border)}
+.cmp-table td{padding:8px 10px;border-bottom:1px solid var(--border);font-family:var(--mono)}
+.cmp-table tr:last-child td{border-bottom:none}
+.cmp-ok{color:var(--green)}.cmp-warn{color:var(--amber)}.cmp-bad{color:var(--red)}
+
+/* Security pill */
+.sec-pill{
+  position:fixed;bottom:20px;right:20px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:8px 14px;display:flex;align-items:center;gap:8px;
+  font-size:.74rem;color:var(--text-2);box-shadow:var(--shadow-md);z-index:50
+}
+.sdot{width:7px;height:7px;border-radius:50%;transition:all .3s}
+.sdot.safe{background:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.2);animation:sp 2.5s infinite}
+.sdot.warn{background:var(--amber)}
+.sdot.danger{background:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.2);animation:sp .6s infinite}
+@keyframes sp{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Notification */
+#notif{
+  position:fixed;top:68px;right:20px;z-index:999;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:12px 16px;max-width:310px;font-size:.8rem;line-height:1.4;
+  transform:translateX(380px);transition:transform .25s ease;box-shadow:var(--shadow-md)
+}
+#notif.show{transform:none}
+#notif.ok{border-left:3px solid var(--green)}
+#notif.err{border-left:3px solid var(--red)}
+
+/* Security wall */
+#secWall{
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(241,245,249,.97);backdrop-filter:blur(20px);
+  flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;text-align:center;padding:24px
+}
+.wall-icon{
+  width:72px;height:72px;border-radius:50%;background:var(--red-bg);
+  border:2px solid var(--red-border);display:flex;align-items:center;justify-content:center;
+  font-size:2rem
+}
+
+/* No-data state */
+.empty-state{text-align:center;padding:48px 24px;color:var(--text-3)}
+.empty-state svg{width:48px;height:48px;margin:0 auto 14px;display:block;stroke:var(--text-3);fill:none;stroke-width:1.5}
+.empty-state p{font-size:.85rem;line-height:1.6}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8V6a5 5 0 0110 0v2"/></svg>
+    </div>
+    <span class="nav-logo-text">Secure<em>Bank</em></span>
+  </div>
+  <div class="nav-links">
+    <a href="/dashboard" class="nav-link">Dashboard</a>
+    <a href="/transfer" class="nav-link">Transfer</a>
+    <a href="/loans" class="nav-link">Loans</a>
+    <a href="/biometric_analysis" class="nav-link active">Bio Analysis</a>
+  </div>
+  <div class="nav-r">
+    <div id="authBadge" class="auth-badge ab-ok"><span class="dot"></span><span id="authTxt">Authenticated</span></div>
+    <button class="nav-btn" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <h2>Biometric Analysis</h2>
+    <p>Last login OC-SVM decision boundary and per-feature comparison against your enrolled baseline.</p>
+  </div>
+
+  <div class="card" id="bioAnalysisCard">
+    <div class="card-h">
+      Last Login — Biometric Analysis
+      <span id="ocsvmScoreBadge" style="font-size:.75rem;font-family:var(--mono);font-weight:700"></span>
+    </div>
+    <div id="analysisContent" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div>
+        <div style="font-size:.72rem;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">OC-SVM Decision Boundary (PCA 2D)</div>
+        <canvas id="ocsvmCanvas" width="300" height="300"></canvas>
+        <div class="ocsvm-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(16,185,129,.5)"></span>Safe region</div>
+          <div class="legend-item"><span class="legend-dot" style="background:rgba(239,68,68,.4)"></span>Anomaly region</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>Training samples</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#10b981;border:2px solid #fff;box-shadow:0 0 0 1.5px #10b981"></span>Your login</div>
+        </div>
+        <div style="font-size:.68rem;color:var(--text-3);margin-top:8px;line-height:1.6">
+          PCA projects 18 features → 2D. The ellipse is a 95% confidence Mahalanobis boundary around your 30 enrollment samples. Points inside the ellipse match your typing pattern; outside = anomaly. The OC-SVM runs in the full 18D space for actual authentication.
+        </div>
+      </div>
+      <div>
+        <div style="font-size:.72rem;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Feature Comparison</div>
+        <table class="cmp-table" id="cmpTable">
+          <thead><tr><th>Feature</th><th>This Login</th><th>Baseline</th><th>Z-score</th></tr></thead>
+          <tbody id="cmpBody"><tr><td colspan="4" style="color:var(--text-3);padding:10px;text-align:center">Log in with biometrics to see comparison</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="noDataState" style="display:none">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 0 0 10A5 5 0 0 0 12 2zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/></svg>
+        <p>No biometric data available yet.<br>Complete enrollment and log in with keystroke biometrics to see your analysis.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="notif"></div>
+<div class="sec-pill">
+  <div class="sdot safe" id="sdot"></div>
+  <span id="stext">Security Active</span>
+</div>
+
+<div id="secWall" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(241,245,249,.97);backdrop-filter:blur(20px);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px">
+  <div class="wall-icon">&#x26A0;</div>
+  <div style="font-size:1.4rem;font-weight:800;color:var(--red)">Session Terminated</div>
+  <div style="font-size:.88rem;color:var(--text-2);max-width:360px;line-height:1.7">Your keystroke pattern does not match your enrolled biometric profile. This session has been terminated for your security.</div>
+  <div style="font-size:.75rem;color:var(--text-3);font-family:var(--mono)">Signing out...</div>
+</div>
+
+<script>
+// ══ UNIFIED BIOMETRIC ENGINE ════════════════════════════════════════
+const SKIP=new Set(['Shift','Control','Alt','Meta','CapsLock','Tab','Escape',
+  'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Backspace',
+  'Delete','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
+  'Home','End','PageUp','PageDown','Insert','NumLock','ScrollLock','Pause']);
+let bioBuffer=[], bioLastUp=null, strikeCount=0;
+const MAX_STRIKES = 3;
+
+document.addEventListener('keydown', e=>{
+  if(SKIP.has(e.key)||e.key.length>1) return;
+  const now = Date.now();
+  let flight = bioLastUp ? now - bioLastUp : 0;
+  if (flight > 1500) flight = 0;
+  bioBuffer.push({key:e.key, keyDownTime:now, flightTime:flight, dwellTime:null});
+});
+document.addEventListener('keyup', e=>{
+  if(SKIP.has(e.key)||e.key.length>1) return;
+  const now=Date.now();
+  for(let i=bioBuffer.length-1;i>=0;i--){
+    if(bioBuffer[i].key===e.key&&bioBuffer[i].dwellTime===null){bioBuffer[i].dwellTime=now-bioBuffer[i].keyDownTime;break;}
+  }
+  bioLastUp=now;
+});
+
+async function runBioCheck(){
+  const done=bioBuffer.filter(k=>k.dwellTime!==null);
+  if(done.length<15) return;
+  const toSend=done.slice(0,40);
+  bioBuffer=[];
+  const userId=localStorage.getItem('userId')||'';
+  if(!userId) return;
+  try{
+    const res=await fetch('/api/verify_continuous',{method:'POST',
+      headers:{'Content-Type':'application/json'},credentials:'include',
+      body:JSON.stringify({keystrokes:toSend,userId})});
+    const d=await res.json();
+    const SKIP_STATUS=new Set(['insufficient_data','no_profile','insufficient_enrollment','no_valid_features','feature_error','no_stats']);
+    if(SKIP_STATUS.has(d.status)){ strikeCount=0; return; }
+    if(d.status==='anomaly'){
+      strikeCount++;
+      updateBioUI('warning');
+      if(strikeCount>=MAX_STRIKES){
+        updateBioUI('anomaly');
+        triggerSecurityLogout();
+      }
+    } else {
+      strikeCount=0;
+      updateBioUI('normal');
+    }
+  }catch(e){}
+}
+
+setInterval(runBioCheck, 10000);
+
+function updateBioUI(status){
+  const badge=document.getElementById('authBadge');
+  const sdot=document.getElementById('sdot');
+  const stext=document.getElementById('stext');
+  const atxt=document.getElementById('authTxt');
+  if(!badge) return;
+  if(status==='anomaly'){
+    badge.className='auth-badge ab-err';
+    atxt.textContent='Anomaly Detected!';
+    if(sdot) sdot.className='sdot danger';
+    if(stext) stext.textContent='Threat Detected';
+  } else if(status==='warning'){
+    badge.className='auth-badge ab-err';
+    atxt.textContent=`Strike ${strikeCount}/${MAX_STRIKES}`;
+    if(sdot) sdot.className='sdot warn';
+    if(stext) stext.textContent='Re-verifying...';
+  } else if(status==='normal'){
+    badge.className='auth-badge ab-ok';
+    atxt.textContent='Verified ✓';
+    if(sdot) sdot.className='sdot safe';
+    if(stext) stext.textContent='Security Active';
+  }
+}
+
+function triggerSecurityLogout(){
+  const wall=document.getElementById('secWall');
+  if(wall) wall.style.display='flex';
+  setTimeout(()=>{
+    fetch('/api/logout',{method:'POST',credentials:'include'})
+      .finally(()=>window.location.href='/logout');
+  },2000);
+}
+
+// ════════════════════════════════════════════════════════════════════
+
+function notify(msg,type='ok',ms=4000){
+  const el=document.getElementById('notif');
+  el.innerHTML=msg;el.className=type+' show';
+  setTimeout(()=>el.classList.remove('show'),ms);
+}
+
+function logout(){
+  fetch('/api/logout',{method:'POST',credentials:'include'})
+    .finally(()=>{localStorage.removeItem('userId');window.location.href='/login';});
+}
+
+async function loadBioAnalysis(){
+  // Check session first
+  const accRes = await fetch('/api/account',{credentials:'include'});
+  if(accRes.status===401){ window.location.href='/login'; return; }
+
+  const raw=localStorage.getItem('lastBioAnalysis');
+
+  // Feature comparison table (from localStorage)
+  if(raw){
+    try{
+      const analysis=JSON.parse(raw);
+      const body=document.getElementById('cmpBody');
+      if(analysis.length){
+        body.innerHTML=analysis.map(f=>{
+          const cls=f.z_score<2?'cmp-ok':f.z_score<3.5?'cmp-warn':'cmp-bad';
+          return `<tr>
+            <td style="color:var(--text-2)">${f.name}</td>
+            <td>${f.current}</td>
+            <td style="color:var(--text-3)">${f.baseline}</td>
+            <td class="${cls}" style="font-weight:600">${f.z_score}σ</td>
+          </tr>`;
+        }).join('');
+      }
+    }catch(e){}
+  }
+
+  // OC-SVM decision boundary canvas
+  try{
+    const res=await fetch('/api/ocsvm_boundary',{credentials:'include'});
+    const d=await res.json();
+    if(!d.available){
+      document.getElementById('analysisContent').style.display='none';
+      document.getElementById('noDataState').style.display='block';
+      return;
+    }
+
+    // Score badge
+    const displayScore = d.orig_score ?? d.current_score;
+    if(displayScore!=null){
+      const badge=document.getElementById('ocsvmScoreBadge');
+      const clr=displayScore>=-0.4?'#047857':'#dc2626';
+      badge.textContent=`Auth score: ${displayScore.toFixed(3)}`;
+      badge.style.color=clr;
+    }
+
+    drawOcsvmBoundary(d);
+  }catch(e){ console.error('[ocsvm_boundary]',e); }
+}
+
+function drawOcsvmBoundary(data){
+  const canvas=document.getElementById('ocsvmCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const PAD=38;
+  const plotW=W-2*PAD, plotH=H-2*PAD;
+  const GRID=data.grid_scores.length, GRIDC=data.grid_scores[0].length;
+  const [xMin,xMax]=data.x_range, [yMin,yMax]=data.y_range;
+  const toX=v=>PAD+((v-xMin)/(xMax-xMin))*plotW;
+  const toY=v=>PAD+plotH-((v-yMin)/(yMax-yMin))*plotH;
+
+  ctx.clearRect(0,0,W,H);
+
+  const flat=data.grid_scores.flat();
+  const sMax=Math.max(...flat), sMin=Math.min(...flat);
+  const BWIDTH=Math.max(0.03, (sMax-sMin)*0.04);
+  const imgData=ctx.createImageData(plotW,plotH);
+  for(let py=0;py<plotH;py++){
+    for(let px=0;px<plotW;px++){
+      const gx=(px/(plotW-1))*(GRIDC-1);
+      const gy=((plotH-1-py)/(plotH-1))*(GRID-1);
+      const gc=Math.floor(gx), gc1=Math.min(GRIDC-1,gc+1);
+      const gr=Math.floor(gy), gr1=Math.min(GRID-1,gr+1);
+      const tx=gx-gc, ty=gy-gr;
+      const score=
+        data.grid_scores[gr ][gc ]*((1-tx)*(1-ty))+
+        data.grid_scores[gr ][gc1]*(   tx *(1-ty))+
+        data.grid_scores[gr1][gc ]*((1-tx)*   ty )+
+        data.grid_scores[gr1][gc1]*(   tx *   ty );
+      const dist=score-data.threshold;
+      const idx=(py*plotW+px)*4;
+      if(Math.abs(dist)<BWIDTH){
+        const blend=1-Math.abs(dist)/BWIDTH;
+        imgData.data[idx  ]=30;
+        imgData.data[idx+1]=64;
+        imgData.data[idx+2]=175;
+        imgData.data[idx+3]=Math.round((0.5+0.5*blend)*255);
+      } else if(dist>0){
+        const t=Math.min(1,dist/2);
+        imgData.data[idx  ]=16;
+        imgData.data[idx+1]=185;
+        imgData.data[idx+2]=129;
+        imgData.data[idx+3]=Math.round((0.08+t*0.22)*255);
+      } else {
+        const t=Math.min(1,-dist/2);
+        imgData.data[idx  ]=239;
+        imgData.data[idx+1]=68;
+        imgData.data[idx+2]=68;
+        imgData.data[idx+3]=Math.round((0.08+t*0.20)*255);
+      }
+    }
+  }
+  ctx.putImageData(imgData,PAD,PAD);
+
+  data.training_points.forEach(([x,y])=>{
+    ctx.beginPath();
+    ctx.arc(toX(x),toY(y),5,0,Math.PI*2);
+    ctx.fillStyle='rgba(37,99,235,0.85)';
+    ctx.fill();
+    ctx.strokeStyle='#fff';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+  });
+
+  if(data.current_point){
+    const cx=toX(data.current_point[0]), cy=toY(data.current_point[1]);
+    const realScore = data.orig_score ?? data.current_score;
+    const inside = realScore >= -0.4;
+    const clr=inside?'#10b981':'#ef4444';
+    ctx.beginPath(); ctx.arc(cx,cy,18,0,Math.PI*2);
+    ctx.fillStyle=inside?'rgba(16,185,129,.12)':'rgba(239,68,68,.12)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,11,0,Math.PI*2);
+    ctx.fillStyle=inside?'rgba(16,185,129,.25)':'rgba(239,68,68,.25)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,6,0,Math.PI*2);
+    ctx.fillStyle=clr; ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.fillStyle=clr; ctx.font='bold 10px Inter,sans-serif'; ctx.textAlign='left';
+    ctx.fillText(inside?'You ✓':'You ✗',cx+20,cy+4);
+  }
+
+  ctx.fillStyle='#94a3b8'; ctx.font='9px JetBrains Mono,monospace';
+  ctx.textAlign='center'; ctx.fillText('Principal Component 1',W/2,H-5);
+  ctx.save(); ctx.translate(12,H/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Principal Component 2',0,0); ctx.restore();
+}
+
+loadBioAnalysis();
+</script>
+</body>
+</html>

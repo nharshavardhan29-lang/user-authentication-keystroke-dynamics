@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SecureBank — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-900:#1e3a8a;
+  --blue-bg:rgba(37,99,235,.07);--blue-border:rgba(37,99,235,.18);
+  --green:#10b981;--green-bg:rgba(16,185,129,.08);--green-border:rgba(16,185,129,.2);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.08);--red-border:rgba(239,68,68,.2);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,.08);
+  --bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;
+  --border:#e2e8f0;--border-2:#cbd5e1;
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:10px;--rl:14px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -1px rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* Nav */
+.nav{
+  position:sticky;top:0;z-index:100;height:58px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 28px;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.05)
+}
+.nav-logo{display:flex;align-items:center;gap:9px}
+.nav-logo-icon{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(145deg,var(--blue),var(--blue-900));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(37,99,235,.3)
+}
+.nav-logo-icon svg{width:16px;height:16px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-logo-text{font-size:1rem;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.nav-logo-text em{color:var(--blue);font-style:normal}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-link{
+  font-size:.82rem;color:var(--text-2);text-decoration:none;padding:5px 10px;
+  border-radius:7px;transition:all .15s;font-weight:500
+}
+.nav-link:hover{background:var(--blue-bg);color:var(--blue)}
+.nav-r{display:flex;align-items:center;gap:10px}
+.auth-badge{
+  padding:4px 10px;border-radius:20px;font-size:.68rem;font-weight:600;
+  display:flex;align-items:center;gap:5px;transition:all .3s
+}
+.auth-badge .dot{width:6px;height:6px;border-radius:50%;transition:all .3s}
+.ab-ok{background:var(--green-bg);color:#047857;border:1px solid var(--green-border)}
+.ab-ok .dot{background:var(--green);box-shadow:0 0 0 2px rgba(16,185,129,.2)}
+.ab-err{background:var(--red-bg);color:#dc2626;border:1px solid var(--red-border)}
+.ab-err .dot{background:var(--red)}
+.ab-warn{background:var(--amber-bg);color:#92400e;border:1px solid rgba(245,158,11,.3)}
+.ab-warn .dot{background:var(--amber)}
+.nav-btn{
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);
+  padding:5px 13px;border-radius:var(--r);font-size:.78rem;cursor:pointer;
+  font-family:var(--font);transition:all .15s;font-weight:500
+}
+.nav-btn:hover{border-color:#fca5a5;color:var(--red)}
+
+/* Main */
+.main{max-width:1100px;margin:0 auto;padding:24px}
+.page-header{margin-bottom:22px}
+.page-header h2{font-size:1.3rem;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.page-header p{font-size:.8rem;color:var(--text-3);margin-top:3px}
+
+/* Top grid */
+.top-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:700px){.top-grid{grid-template-columns:1fr}}
+
+/* Balance card */
+.balance-card{
+  background:linear-gradient(135deg,var(--blue-900) 0%,var(--blue) 100%);
+  border-radius:var(--rl);padding:24px;color:white;
+  box-shadow:0 8px 20px rgba(37,99,235,.3),0 3px 6px rgba(37,99,235,.2);
+  position:relative;overflow:hidden
+}
+.balance-card::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:150px;height:150px;border-radius:50%;
+  background:rgba(255,255,255,.06)
+}
+.balance-card::after{
+  content:'';position:absolute;bottom:-40px;right:30px;
+  width:100px;height:100px;border-radius:50%;
+  background:rgba(255,255,255,.04)
+}
+.bal-label{font-size:.7rem;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.bal-amount{font-family:var(--mono);font-size:2.3rem;font-weight:700;letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.bal-amount span{font-size:1.2rem;opacity:.8;margin-right:2px}
+.bal-name{font-size:.82rem;opacity:.75;margin-top:6px}
+.bal-actions{display:flex;gap:10px;margin-top:18px;position:relative;z-index:1}
+.bal-btn{
+  padding:8px 18px;border-radius:8px;font-size:.78rem;font-weight:600;
+  text-decoration:none;transition:all .15s;font-family:var(--font);cursor:pointer;border:none;
+  display:flex;align-items:center;gap:5px
+}
+.bal-btn-primary{background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.25)}
+.bal-btn-primary:hover{background:rgba(255,255,255,.28)}
+
+/* Account details card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:20px;box-shadow:var(--shadow)}
+.card-h{font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center}
+.info-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid var(--border);font-size:.8rem}
+.info-row:last-child{border-bottom:none}
+.ik{color:var(--text-2)}
+.iv{font-family:var(--mono);color:var(--text);font-size:.77rem}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:900px){.stats-grid{grid-template-columns:1fr 1fr}}
+.stat{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);padding:16px;box-shadow:var(--shadow);
+  transition:transform .15s,box-shadow .15s
+}
+.stat:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.stat-val{font-family:var(--mono);font-size:1.45rem;font-weight:700;line-height:1}
+.stat-lbl{font-size:.67rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em;margin-top:5px}
+
+/* Transactions */
+.txn{display:flex;justify-content:space-between;align-items:center;
+  padding:11px 0;border-bottom:1px solid var(--border)}
+.txn:last-child{border-bottom:none}
+.txn-icon{
+  width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;font-size:.85rem;margin-right:12px
+}
+.txn-icon.cr{background:var(--green-bg);color:var(--green)}
+.txn-icon.dr{background:var(--red-bg);color:var(--red)}
+.txn-left{display:flex;align-items:center}
+.txn-name{font-size:.83rem;font-weight:500;color:var(--text)}
+.txn-meta{font-size:.68rem;color:var(--text-3);margin-top:2px;font-family:var(--mono)}
+.txn-right{text-align:right;flex-shrink:0}
+.txn-amt{font-family:var(--mono);font-weight:700;font-size:.85rem}
+.txn-bal{font-size:.67rem;color:var(--text-3);margin-top:2px}
+.cr{color:var(--green)}.dr{color:var(--red)}
+.empty{font-size:.8rem;color:var(--text-3);padding:16px 0;text-align:center}
+
+/* Security pill */
+.sec-pill{
+  position:fixed;bottom:20px;right:20px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:8px 14px;display:flex;align-items:center;gap:8px;
+  font-size:.74rem;color:var(--text-2);box-shadow:var(--shadow-md);z-index:50
+}
+.sdot{width:7px;height:7px;border-radius:50%;transition:all .3s}
+.sdot.safe{background:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.2);animation:sp 2.5s infinite}
+.sdot.warn{background:var(--amber)}
+.sdot.danger{background:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.2);animation:sp .6s infinite}
+@keyframes sp{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Notification */
+#notif{
+  position:fixed;top:68px;right:20px;z-index:999;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:12px 16px;max-width:310px;font-size:.8rem;line-height:1.4;
+  transform:translateX(380px);transition:transform .25s ease;box-shadow:var(--shadow-md)
+}
+#notif.show{transform:none}
+#notif.ok{border-left:3px solid var(--green)}
+#notif.err{border-left:3px solid var(--red)}
+
+/* Security wall */
+#secWall{
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(241,245,249,.97);backdrop-filter:blur(20px);
+  flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;text-align:center;padding:24px
+}
+.wall-icon{
+  width:72px;height:72px;border-radius:50%;background:var(--red-bg);
+  border:2px solid var(--red-border);display:flex;align-items:center;justify-content:center;
+  font-size:2rem
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8V6a5 5 0 0110 0v2"/></svg>
+    </div>
+    <span class="nav-logo-text">Secure<em>Bank</em></span>
+  </div>
+  <div class="nav-links">
+    <a href="/dashboard" class="nav-link">Dashboard</a>
+    <a href="/transfer" class="nav-link">Transfer</a>
+    <a href="/loans" class="nav-link">Loans</a>
+    <a href="/biometrics" class="nav-link">Biometrics</a>
+  </div>
+  <div class="nav-r">
+    <div id="authBadge" class="auth-badge ab-ok"><span class="dot"></span><span id="authTxt">Authenticated</span></div>
+    <button class="nav-btn" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <h2>Dashboard</h2>
+    <p>Welcome back. Your account is protected by biometric authentication.</p>
+  </div>
+
+  <div class="top-grid">
+    <div class="balance-card">
+      <div class="bal-label">Available Balance</div>
+      <div class="bal-amount"><span>₹</span><span id="balVal">—</span></div>
+      <div class="bal-name" id="accName">Loading...</div>
+      <div class="bal-actions">
+        <a href="/transfer" class="bal-btn bal-btn-primary">Send Money</a>
+        <a href="/loans" class="bal-btn bal-btn-primary">Apply Loan</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Account Details</div>
+      <div class="info-row"><span class="ik">Account No.</span><span class="iv" id="accNum">—</span></div>
+      <div class="info-row"><span class="ik">IFSC</span><span class="iv" id="ifsc">—</span></div>
+      <div class="info-row"><span class="ik">Account Type</span><span class="iv" id="accType">—</span></div>
+      <div class="info-row"><span class="ik">Email</span><span class="iv" id="email" style="font-family:var(--font);font-size:.77rem">—</span></div>
+      <div class="info-row"><span class="ik">Member Since</span><span class="iv" id="since">—</span></div>
+      <div class="info-row"><span class="ik">Loan Outstanding</span><span class="iv dr" id="loanOut">₹0.00</span></div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat"><div class="stat-val cr" id="statBal">₹—</div><div class="stat-lbl">Balance</div></div>
+    <div class="stat"><div class="stat-val" id="statTxn" style="color:var(--blue)">0</div><div class="stat-lbl">Transactions</div></div>
+    <div class="stat"><div class="stat-val" id="statLoan" style="color:var(--amber)">0</div><div class="stat-lbl">Active Loans</div></div>
+    <div class="stat"><div class="stat-val cr" id="statEnrolled">—</div><div class="stat-lbl">Biometrics</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      Recent Transactions
+      <span style="font-size:.72rem;color:var(--text-3);font-weight:400" id="txnCount"></span>
+    </div>
+    <div id="txnList"><div class="empty">No transactions yet</div></div>
+  </div>
+
+</div>
+
+<div id="notif"></div>
+<div class="sec-pill">
+  <div class="sdot safe" id="sdot"></div>
+  <span id="stext">Security Active</span>
+</div>
+
+<div id="secWall" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(241,245,249,.97);backdrop-filter:blur(20px);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px">
+  <div class="wall-icon">&#x26A0;</div>
+  <div style="font-size:1.4rem;font-weight:800;color:var(--red)">Session Terminated</div>
+  <div style="font-size:.88rem;color:var(--text-2);max-width:360px;line-height:1.7">Your keystroke pattern does not match your enrolled biometric profile. This session has been terminated for your security.</div>
+  <div style="font-size:.75rem;color:var(--text-3);font-family:var(--mono)">Signing out...</div>
+</div>
+
+<script>
+// ══ UNIFIED BIOMETRIC ENGINE ════════════════════════════════════════
+const SKIP=new Set(['Shift','Control','Alt','Meta','CapsLock','Tab','Escape',
+  'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Backspace',
+  'Delete','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
+  'Home','End','PageUp','PageDown','Insert','NumLock','ScrollLock','Pause']);
+let bioBuffer=[], bioLastUp=null, strikeCount=0;
+const MAX_STRIKES = 3;
+
+document.addEventListener('keydown', e=>{
+  if(SKIP.has(e.key)||e.key.length>1) return;
+  const now = Date.now();
+  let flight = bioLastUp ? now - bioLastUp : 0;
+  if (flight > 1500) flight = 0;
+  bioBuffer.push({key:e.key, keyDownTime:now, flightTime:flight, dwellTime:null});
+});
+document.addEventListener('keyup', e=>{
+  if(SKIP.has(e.key)||e.key.length>1) return;
+  const now=Date.now();
+  for(let i=bioBuffer.length-1;i>=0;i--){
+    if(bioBuffer[i].key===e.key&&bioBuffer[i].dwellTime===null){bioBuffer[i].dwellTime=now-bioBuffer[i].keyDownTime;break;}
+  }
+  bioLastUp=now;
+});
+
+async function runBioCheck(){
+  const done=bioBuffer.filter(k=>k.dwellTime!==null);
+  if(done.length<15) return;   // need at least 15 complete keystrokes
+  const toSend=done.slice(0,40);
+  bioBuffer=[];                // reset buffer after each check
+  const userId=localStorage.getItem('userId')||'';
+  if(!userId) return;
+  try{
+    const res=await fetch('/api/verify_continuous',{method:'POST',
+      headers:{'Content-Type':'application/json'},credentials:'include',
+      body:JSON.stringify({keystrokes:toSend,userId})});
+    const d=await res.json();
+    const SKIP_STATUS=new Set(['insufficient_data','no_profile','insufficient_enrollment','no_valid_features','feature_error','no_stats']);
+    if(SKIP_STATUS.has(d.status)){ strikeCount=0; return; }
+    if(d.status==='anomaly'){
+      strikeCount++;
+      console.warn(`[BioAuth] Strike ${strikeCount}/${MAX_STRIKES} | score=${d.score}`);
+      updateBioUI('warning');
+      if(strikeCount>=MAX_STRIKES){
+        updateBioUI('anomaly');
+        triggerSecurityLogout();
+      }
+    } else {
+      strikeCount=0;
+      updateBioUI('normal');
+    }
+  }catch(e){}
+}
+
+setInterval(runBioCheck, 10000);
+function updateBioUI(status){
+  const badge=document.getElementById('authBadge');
+  const sdot=document.getElementById('sdot');
+  const stext=document.getElementById('stext');
+  const atxt=document.getElementById('authTxt');
+  if(!badge) return;
+  if(status==='anomaly'){
+    badge.className='auth-badge ab-err';
+    atxt.textContent='Anomaly Detected!';
+    if(sdot) sdot.className='sdot danger';
+    if(stext) stext.textContent='Threat Detected';
+  } else if(status==='warning'){
+    badge.className='auth-badge ab-err';
+    atxt.textContent=`Strike ${strikeCount}/${MAX_STRIKES}`;
+    if(sdot) sdot.className='sdot warn';
+    if(stext) stext.textContent='Re-verifying...';
+  } else if(status==='normal'){
+    badge.className='auth-badge ab-ok';
+    atxt.textContent='Verified ✓';
+    if(sdot) sdot.className='sdot safe';
+    if(stext) stext.textContent='Security Active';
+  }
+}
+
+function triggerSecurityLogout(){
+  const wall=document.getElementById('secWall');
+  if(wall) wall.style.display='flex';
+  setTimeout(()=>{
+    fetch('/api/logout',{method:'POST',credentials:'include'})
+      .finally(()=>window.location.href='/logout');
+  },2000);
+}
+
+// ════════════════════════════════════════════════════════════════════
+
+async function loadAccount(){
+  try{
+    const res=await fetch('/api/account',{credentials:'include'});
+    if(res.status===401){window.location.href='/login';return;}
+    const d=await res.json();
+    document.getElementById('accName').textContent=d.full_name+' · '+d.account_type;
+    document.getElementById('balVal').textContent=Number(d.balance).toLocaleString('en-IN',{minimumFractionDigits:2});
+    document.getElementById('statBal').textContent='₹'+Number(d.balance).toLocaleString('en-IN',{minimumFractionDigits:2});
+    document.getElementById('accNum').textContent=d.account_number;
+    document.getElementById('ifsc').textContent=d.ifsc;
+    document.getElementById('accType').textContent=d.account_type;
+    document.getElementById('email').textContent=d.email;
+    document.getElementById('since').textContent=d.created_at?new Date(d.created_at).toLocaleDateString('en-IN'):'—';
+    document.getElementById('loanOut').textContent='₹'+Number(d.loan_outstanding||0).toLocaleString('en-IN',{minimumFractionDigits:2});
+    document.getElementById('statEnrolled').textContent=d.enrolled?'Enrolled ✓':'Not Enrolled';
+    document.getElementById('statEnrolled').style.color=d.enrolled?'var(--green)':'var(--red)';
+    if(!d.enrolled) notify('Biometric enrollment incomplete. <a href="/enrollment" style="color:var(--green)">Enroll now →</a>','err',8000);
+  }catch(e){console.error(e);}
+}
+
+async function loadTransactions(){
+  try{
+    const res=await fetch('/api/transactions?per_page=15',{credentials:'include'});
+    const d=await res.json();
+    document.getElementById('statTxn').textContent=d.total||0;
+    document.getElementById('txnCount').textContent=d.total+' total';
+    const list=document.getElementById('txnList');
+    if(!d.transactions||!d.transactions.length){list.innerHTML='<div class="empty">No transactions yet</div>';return;}
+    list.innerHTML=d.transactions.map(t=>{
+      const isCr=t.type==='credit';
+      const sign=isCr?'+':'−';
+      const cls=isCr?'cr':'dr';
+      const party=isCr?`From: ${t.from_name} (${t.from_account})`:`To: ${t.to_name} (${t.to_account})`;
+      const dt=new Date(t.timestamp).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+      const bal=t.balance_after!=null?'₹'+Number(t.balance_after).toLocaleString('en-IN',{minimumFractionDigits:2}):'';
+      return `<div class="txn">
+        <div class="txn-left">
+          <div class="txn-icon ${cls}">${isCr?'↓':'↑'}</div>
+          <div>
+            <div class="txn-name">${t.note||(isCr?'Credit':'Transfer')}</div>
+            <div class="txn-meta">${party} · ${dt} · ${t.txn_id}</div>
+          </div>
+        </div>
+        <div class="txn-right">
+          <div class="txn-amt ${cls}">${sign}₹${Number(t.amount).toLocaleString('en-IN',{minimumFractionDigits:2})}</div>
+          ${bal?`<div class="txn-bal">Bal: ${bal}</div>`:''}
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){console.error(e);}
+}
+
+async function loadLoans(){
+  try{
+    const res=await fetch('/api/loans',{credentials:'include'});
+    const d=await res.json();
+    const active=(d.loans||[]).filter(l=>['approved','active'].includes(l.status));
+    document.getElementById('statLoan').textContent=active.length;
+  }catch(e){}
+}
+
+function notify(msg,type='ok',ms=4000){
+  const el=document.getElementById('notif');
+  el.innerHTML=msg;el.className=type+' show';
+  setTimeout(()=>el.classList.remove('show'),ms);
+}
+
+function logout(){
+  fetch('/api/logout',{method:'POST',credentials:'include'})
+    .finally(()=>{localStorage.removeItem('userId');window.location.href='/login';});
+}
+
+loadAccount();loadTransactions();loadLoans();
+setInterval(()=>{loadAccount();loadTransactions();},15000);
+</script>
+</body>
+</html>

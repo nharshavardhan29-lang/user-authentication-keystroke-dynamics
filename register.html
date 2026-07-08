@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SecureBank — Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4f8;--s1:#ffffff;--s2:#f5f8fa;
+  --b1:#d1dbe8;--b2:#c0cdd9;
+  --green:#0a8f6b;--green2:rgba(10,143,107,.1);--green3:rgba(10,143,107,.06);
+  --red:#d93025;--red2:rgba(217,48,37,.1);
+  --t1:#1a2233;--t2:#4b5e78;--t3:#8a9db8;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;--r:10px;--rl:16px;
+  --shadow:0 2px 12px rgba(0,0,0,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);min-height:100vh;
+  display:flex;align-items:center;justify-content:center;padding:40px 20px;
+  background-image:radial-gradient(ellipse 50% 50% at 65% 20%,rgba(61,126,255,.05),transparent)}
+.box{width:100%;max-width:480px}
+.logo{text-align:center;margin-bottom:24px}
+.logo-icon{font-size:2.2rem;display:block;margin-bottom:8px}
+.logo h1{font-size:1.5rem;font-weight:700;color:var(--t1);letter-spacing:-.3px}
+.logo h1 span{color:var(--green)}
+.logo p{font-size:.82rem;color:var(--t2);margin-top:4px}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rl);padding:28px;box-shadow:var(--shadow)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.g2{grid-template-columns:1fr}}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fl{font-size:.7rem;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.fi{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);color:var(--t1);
+  padding:11px 13px;font-size:.88rem;width:100%;transition:border-color .2s;font-family:var(--font)}
+.fi:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green3)}
+.fi::placeholder{color:var(--t3)}
+.divider{height:1px;background:var(--b1);margin:16px 0}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;padding:12px;
+  border-radius:var(--r);border:none;cursor:pointer;font-size:.9rem;font-weight:600;
+  transition:all .15s;font-family:var(--font)}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover:not(:disabled){background:#0aab80;transform:translateY(-1px);box-shadow:0 4px 16px rgba(10,143,107,.25)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.msg{display:none;margin-top:12px;padding:11px 14px;border-radius:var(--r);font-size:.8rem;text-align:center}
+.msg-ok{background:var(--green3);border:1px solid rgba(10,143,107,.2);color:var(--green)}
+.msg-err{background:var(--red2);border:1px solid rgba(217,48,37,.2);color:var(--red)}
+.msg-info{background:rgba(61,126,255,.07);border:1px solid rgba(61,126,255,.2);color:#2d6fcf}
+.foot{text-align:center;margin-top:16px;font-size:.8rem;color:var(--t3)}
+.foot a{color:var(--green);text-decoration:none;font-weight:500}
+.acc-reveal{display:none;background:linear-gradient(135deg,var(--green3),rgba(61,126,255,.04));
+  border:1px solid rgba(10,143,107,.2);border-radius:var(--rl);padding:20px;margin-top:16px;box-shadow:var(--shadow)}
+.acc-reveal h3{font-size:.85rem;font-weight:600;color:var(--green);margin-bottom:12px}
+.acc-row{display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;border-bottom:1px solid var(--b1);font-size:.82rem}
+.acc-row:last-child{border-bottom:none}
+.acc-k{color:var(--t2)}
+.acc-v{font-family:var(--mono);color:var(--t1);font-weight:600}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">
+    <span class="logo-icon">🏦</span>
+    <h1>Secure<span>Bank</span></h1>
+    <p>Open your account in minutes</p>
+  </div>
+  <div class="card">
+    <div id="regFormWrap">
+      <div class="g2">
+        <div class="fg"><label class="fl">Full Name</label>
+          <input class="fi" id="fullName" placeholder="Jane Doe" required autocomplete="off"/></div>
+        <div class="fg"><label class="fl">Phone</label>
+          <input class="fi" id="phone" placeholder="+91 9876543210" autocomplete="off"/></div>
+      </div>
+      <div class="fg"><label class="fl">Email</label>
+        <input class="fi" id="email" type="email" placeholder="jane@email.com" required autocomplete="off"/></div>
+      <div class="divider"></div>
+      <div class="fg"><label class="fl">Username</label>
+        <input class="fi" id="username" placeholder="Choose a username" required autocomplete="off"/></div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Password</label>
+          <input class="fi" id="password" type="password" placeholder="Min 6 chars" required/></div>
+        <div class="fg"><label class="fl">Confirm</label>
+          <input class="fi" id="confirm" type="password" placeholder="Repeat" required/></div>
+      </div>
+      <button class="btn btn-primary" id="regBtn" onclick="doRegister()" style="margin-top:8px">
+        Create Account →
+      </button>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+  <div class="acc-reveal" id="accReveal">
+    <h3>🎉 Account Created Successfully!</h3>
+    <div class="acc-row"><span class="acc-k">Account Number</span><span class="acc-v" id="revAccNum">—</span></div>
+    <div class="acc-row"><span class="acc-k">IFSC Code</span><span class="acc-v" id="revIfsc">—</span></div>
+    <div class="acc-row"><span class="acc-k">Account Type</span><span class="acc-v">Savings</span></div>
+    <div class="acc-row"><span class="acc-k">Welcome Bonus</span><span class="acc-v" style="color:var(--green)">₹1,000.00</span></div>
+    <div style="margin-top:14px;font-size:.78rem;color:var(--t2)">
+      Redirecting to biometric enrollment in <span id="countdown">5</span>s...
+    </div>
+  </div>
+  <div class="foot">Already have an account? <a href='/login'>Sign in</a></div>
+</div>
+<script>
+async function doRegister(){
+  const full_name=document.getElementById('fullName').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const username=document.getElementById('username').value.trim();
+  const password=document.getElementById('password').value;
+  const confirm=document.getElementById('confirm').value;
+  const btn=document.getElementById('regBtn');
+  if(!full_name||!email||!username||!password){showMsg('All fields required','err');return;}
+  if(password!==confirm){showMsg('Passwords do not match','err');return;}
+  if(password.length<6){showMsg('Password too short (min 6 chars)','err');return;}
+  btn.disabled=true;showMsg('Creating your account...','info');
+  try{
+    const res=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({full_name,phone,email,username,password})});
+    const data=await res.json();
+    if(!res.ok||!data.success){showMsg(data.error||'Registration failed','err');btn.disabled=false;return;}
+    document.getElementById('msg').style.display='none';
+    localStorage.setItem('userId',username);
+    document.getElementById('revAccNum').textContent=data.account_number;
+    document.getElementById('revIfsc').textContent=data.ifsc;
+    document.getElementById('regFormWrap').style.display='none';
+    document.getElementById('accReveal').style.display='block';
+    let t=5;
+    const iv=setInterval(()=>{t--;document.getElementById('countdown').textContent=t;
+      if(t<=0){clearInterval(iv);window.location.href='/enrollment';}},1000);
+  }catch(err){showMsg('Server error. Please retry.','err');btn.disabled=false;}
+}
+function showMsg(text,type){
+  const el=document.getElementById('msg');
+  el.textContent=text;el.className='msg msg-'+type;el.style.display='block';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doRegister();});
+</script>
+</body>
+</html>

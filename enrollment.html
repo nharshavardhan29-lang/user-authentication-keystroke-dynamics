@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SecureBank — Biometric Enrollment</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-900:#1e3a8a;
+  --blue-bg:rgba(37,99,235,.07);--blue-border:rgba(37,99,235,.18);
+  --green:#10b981;--green-bg:rgba(16,185,129,.08);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.08);
+  --amber:#f59e0b;
+  --bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;
+  --border:#e2e8f0;--border-2:#cbd5e1;
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:10px;--rl:16px;
+  --shadow-xl:0 20px 25px -5px rgba(0,0,0,.07),0 8px 10px -6px rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(37,99,235,.09),transparent),
+    linear-gradient(rgba(37,99,235,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(37,99,235,.025) 1px,transparent 1px);
+  background-size:100%,36px 36px,36px 36px;
+}
+.wrap{width:100%;max-width:580px}
+
+.brand{text-align:center;margin-bottom:24px}
+.brand-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:48px;height:48px;border-radius:14px;margin-bottom:12px;
+  background:linear-gradient(145deg,var(--blue),var(--blue-900));
+  box-shadow:0 4px 16px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.15)
+}
+.brand-icon svg{width:22px;height:22px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand h1{font-size:1.45rem;font-weight:800;letter-spacing:-.5px;color:var(--text)}
+.brand h1 em{color:var(--blue);font-style:normal}
+.brand p{font-size:.8rem;color:var(--text-3);margin-top:4px}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);padding:28px 30px;
+  box-shadow:var(--shadow-xl),0 0 0 1px rgba(0,0,0,.02)
+}
+
+/* Progress section */
+.progress-section{
+  display:flex;align-items:center;gap:20px;padding:18px 20px;
+  background:linear-gradient(135deg,rgba(37,99,235,.06),rgba(37,99,235,.02));
+  border:1.5px solid var(--blue-border);border-radius:var(--r);margin-bottom:22px
+}
+.prog-count{flex-shrink:0;text-align:center;min-width:64px}
+.prog-num{font-family:var(--mono);font-size:2.4rem;font-weight:700;color:var(--blue);line-height:1}
+.prog-denom{font-size:.72rem;color:var(--text-3);margin-top:2px;letter-spacing:.04em}
+.prog-right{flex:1}
+.prog-label{font-size:.8rem;font-weight:500;color:var(--text-2);margin-bottom:8px}
+.prog-track{height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),#60a5fa);border-radius:4px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.prog-ticks{display:flex;justify-content:space-between;margin-top:5px}
+.prog-tick{font-size:.6rem;color:var(--text-3);font-family:var(--mono)}
+
+/* Phrase box */
+.phrase-section{margin-bottom:18px}
+.section-label{font-size:.7rem;font-weight:700;color:var(--text-2);text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.label-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.phrase-box{
+  background:var(--surface-2);border:1px solid var(--border);
+  border-left:3px solid var(--blue);border-radius:var(--r);
+  padding:14px 16px;font-size:.88rem;color:var(--text);line-height:1.7
+}
+
+.ta-label{font-size:.7rem;font-weight:600;color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:7px}
+.ta{
+  width:100%;min-height:110px;padding:12px 14px;
+  background:var(--surface-2);border:1.5px solid var(--border);
+  border-radius:var(--r);color:var(--text);font-size:.9rem;
+  font-family:var(--mono);resize:vertical;line-height:1.65;
+  transition:border-color .15s,box-shadow .15s;outline:none
+}
+.ta:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.ta::placeholder{color:var(--text-3);font-family:var(--font)}
+
+.ks-bar{
+  display:flex;align-items:center;gap:8px;margin-top:10px;margin-bottom:2px;
+  padding:9px 12px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:8px;font-size:.72rem;color:var(--text-3)
+}
+.ks-dot{width:8px;height:8px;border-radius:50%;background:var(--border-2);flex-shrink:0;transition:all .3s}
+.ks-dot.active{background:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.2);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.btn-primary{
+  width:100%;padding:12px;font-family:var(--font);font-size:.9rem;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  border:none;border-radius:var(--r);cursor:pointer;letter-spacing:.01em;margin-top:12px;
+  box-shadow:0 2px 10px rgba(37,99,235,.3),inset 0 1px 0 rgba(255,255,255,.1);
+  transition:all .15s
+}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,.4)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.msg{
+  display:none;margin-top:14px;padding:11px 14px;
+  border-radius:var(--r);font-size:.8rem;text-align:center;line-height:1.5
+}
+.msg-success{background:var(--green-bg);border:1px solid rgba(16,185,129,.2);color:#047857}
+.msg-error{background:var(--red-bg);border:1px solid rgba(239,68,68,.2);color:#dc2626}
+.msg-info{background:var(--blue-bg);border:1px solid var(--blue-border);color:var(--blue)}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.info-chip{
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--r);padding:12px 14px;font-size:.76rem;color:var(--text-2);line-height:1.5
+}
+.info-chip strong{color:var(--text);display:block;margin-bottom:3px;font-size:.78rem}
+
+/* Waveform */
+.waveform{display:flex;align-items:flex-end;height:36px;gap:2px;padding:4px 6px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:8px;
+  margin-top:8px;overflow:hidden}
+.wave-bar{width:5px;border-radius:2px 2px 0 0;flex-shrink:0;animation:barIn .12s ease-out;transform-origin:bottom}
+@keyframes barIn{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+
+/* Sample heatmap */
+.heatmap-section{margin-top:18px}
+.heatmap-label{font-size:.7rem;font-weight:600;color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between}
+.heatmap-legend{display:flex;align-items:center;gap:8px;font-size:.67rem;
+  color:var(--text-3);font-weight:400;text-transform:none;letter-spacing:0}
+.heatmap-legend-dot{width:8px;height:8px;border-radius:50%}
+.heatmap-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.heatmap-dot{
+  aspect-ratio:1;border-radius:4px;background:var(--border);
+  transition:background .4s ease,transform .2s ease;cursor:default;
+  position:relative
+}
+.heatmap-dot.submitted{transform:scale(1.05)}
+.heatmap-dot[title]:hover::after{
+  content:attr(title);position:absolute;bottom:calc(100%+4px);left:50%;
+  transform:translateX(-50%);background:var(--text);color:white;
+  padding:3px 7px;border-radius:5px;font-size:.65rem;white-space:nowrap;
+  pointer-events:none;z-index:10
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5z"/><rect x="3" y="9" width="18" height="13" rx="2"/></svg>
+    </div>
+    <h1>Secure<em>Bank</em></h1>
+    <p>Create your unique biometric typing profile</p>
+  </div>
+
+  <div class="card">
+    <div class="progress-section">
+      <div class="prog-count">
+        <div class="prog-num"><span id="currentCount">0</span></div>
+        <div class="prog-denom">of 30 samples</div>
+      </div>
+      <div class="prog-right">
+        <div class="prog-label" id="progLabel">Submit typing samples to build your biometric profile</div>
+        <div class="prog-track"><div class="prog-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="prog-ticks">
+          <span class="prog-tick">0</span>
+          <span class="prog-tick">10</span>
+          <span class="prog-tick">20</span>
+          <span class="prog-tick">30</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phrase-section">
+      <div class="section-label">
+        <span class="label-dot" style="background:var(--blue)"></span>
+        Type this phrase exactly
+      </div>
+      <div class="phrase-box" id="sampleText">The quick brown fox jumps over the lazy dog. This pangram contains all letters of the alphabet and helps create your unique typing pattern for secure banking access.</div>
+    </div>
+
+    <label class="ta-label" for="typingArea">Your typing</label>
+    <textarea id="typingArea" class="ta" placeholder="Start typing here..."
+      autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+
+    <div class="waveform" id="waveform"></div>
+    <div class="ks-bar">
+      <div class="ks-dot" id="ksDot"></div>
+      <span id="ksTxt">Begin typing to start capturing keystroke data</span>
+    </div>
+
+    <button id="submitBtn" class="btn-primary" disabled onclick="submitSample()">Submit Sample</button>
+    <div class="msg" id="msg"></div>
+
+    <div class="heatmap-section">
+      <div class="heatmap-label">
+        Sample consistency map
+        <div class="heatmap-legend">
+          <span class="heatmap-legend-dot" style="background:#10b981"></span>Consistent
+          <span class="heatmap-legend-dot" style="background:#f59e0b"></span>Moderate
+          <span class="heatmap-legend-dot" style="background:#ef4444"></span>Variable
+          <span class="heatmap-legend-dot" style="background:var(--border)"></span>Pending
+        </div>
+      </div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-chip"><strong>Dwell Time</strong>How long you hold each key down</div>
+      <div class="info-chip"><strong>Flight Time</strong>Time between consecutive keystrokes</div>
+    </div>
+  </div>
+</div>
+<script>
+// ── Heatmap init ──────────────────────────────────────────────────
+const heatmapGrid = document.getElementById('heatmapGrid');
+const heatmapDots = [];
+for(let i=0;i<30;i++){
+  const d=document.createElement('div');
+  d.className='heatmap-dot';
+  d.title=`Sample ${i+1}: pending`;
+  heatmapGrid.appendChild(d);
+  heatmapDots.push(d);
+}
+
+let sampleFeatureHistory = [];
+
+function colorHeatmapDot(index, features){
+  if(!features) return;
+  sampleFeatureHistory.push(features);
+  const dot = heatmapDots[index];
+  if(!dot) return;
+  dot.classList.add('submitted');
+  if(sampleFeatureHistory.length < 2){
+    dot.style.background = '#10b981';
+    dot.title = `Sample ${index+1}: baseline`;
+    return;
+  }
+  const speeds = sampleFeatureHistory.map(f=>f.typing_speed||0);
+  const mean = speeds.reduce((a,b)=>a+b,0)/speeds.length;
+  const std  = Math.sqrt(speeds.map(v=>(v-mean)**2).reduce((a,b)=>a+b,0)/speeds.length) || 1;
+  const z    = Math.abs((features.typing_speed||0) - mean) / std;
+  const color = z<1?'#10b981':z<2?'#f59e0b':'#ef4444';
+  dot.style.background = color;
+  dot.title = `Sample ${index+1}: speed ${(features.typing_speed||0).toFixed(1)}, z=${z.toFixed(2)}`;
+}
+
+function addWaveBar(dwellTime){
+  const waveform=document.getElementById('waveform');
+  if(!waveform) return;
+  if(waveform.children.length>=50) waveform.removeChild(waveform.firstChild);
+  const bar=document.createElement('div');
+  bar.className='wave-bar';
+  const h=Math.max(4,Math.min(28,(dwellTime/200)*28));
+  const r=Math.min(255,Math.round((dwellTime/200)*180));
+  bar.style.height=h+'px';
+  bar.style.background=`rgb(${r},${Math.round(99+(255-r)*0.4)},235)`;
+  waveform.appendChild(bar);
+}
+
+const SKIP=new Set(['Shift','Control','Alt','Meta','CapsLock','Tab','Escape',
+  'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12',
+  'ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown','Insert','NumLock']);
+let ksBuffer=[], ksLastUp=null, sampleCount=0;
+const REQUIRED=30;
+
+const ta=document.getElementById('typingArea');
+const submitBtn=document.getElementById('submitBtn');
+
+document.addEventListener('keydown', e=>{
+  if(SKIP.has(e.key)||e.key.length>1) return;
+  const now = Date.now();
+  let flight = ksLastUp ? now - ksLastUp : 0;
+  if (flight > 1500) flight = 0;
+  ksBuffer.push({key:e.key, keyDownTime:now, flightTime:flight, dwellTime:null});
+});
+ta.addEventListener('keyup', e=>{
+  if(SKIP.has(e.key)) return;
+  const now=Date.now();
+  for(let i=ksBuffer.length-1;i>=0;i--){
+    if(ksBuffer[i].key===e.key&&ksBuffer[i].dwellTime===null){ksBuffer[i].dwellTime=now-ksBuffer[i].keyDownTime;break;}
+  }
+  ksLastUp=now;
+  const done=ksBuffer.filter(k=>k.dwellTime!==null);
+  const c=done.length;
+  if(ksBuffer[ksBuffer.length-1]?.dwellTime!=null) addWaveBar(ksBuffer[ksBuffer.length-1].dwellTime);
+  const dot=document.getElementById('ksDot');
+  if(dot) dot.className=c>0?'ks-dot active':'ks-dot';
+  const t=document.getElementById('ksTxt');
+  if(t) t.textContent=c>0?`${c} keystrokes captured`:'Begin typing to start capturing keystroke data';
+  checkValidity();
+});
+
+function checkValidity(){
+  const completed=ksBuffer.filter(k=>k.dwellTime!==null).length;
+  submitBtn.disabled=!(ta.value.trim().length>=50&&completed>=10);
+}
+
+async function submitSample(){
+  const typedText=ta.value.trim();
+  const completed=ksBuffer.filter(k=>k.dwellTime!==null);
+  if(typedText.length<50){showMsg('Please type at least 50 characters.','error');return;}
+  if(completed.length<10){showMsg('Not enough keystroke data. Type more naturally.','error');return;}
+  const userId=(localStorage.getItem('userId')||'').trim()||'default_user';
+  submitBtn.disabled=true;
+  showMsg('Saving sample...','info');
+  try{
+    const res=await fetch('/api/save_baseline',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({typedText,keystrokes:completed,timestamp:Date.now(),
+        sampleNumber:sampleCount+1,userId})});
+    const data=await res.json();
+    if(res.ok){
+      sampleCount++;
+      updateProgress();
+      const completedFeats={typing_speed:completed.length/(completed.length>0?(completed[completed.length-1].keyDownTime-completed[0].keyDownTime+1)/1000:1)};
+      colorHeatmapDot(sampleCount, completedFeats);
+      if(sampleCount>=REQUIRED){
+        const ql=data.qualityLabel||'';
+        const qs=data.qualityScore||0;
+        const qColor=ql==='Strong'?'#047857':ql==='Moderate'?'#d97706':'#dc2626';
+        showMsg(`Enrollment complete! Biometric Profile Strength: <strong style="color:${qColor}">${ql} (${qs}%)</strong> — Redirecting to login...`,'success');
+        submitBtn.textContent='Enrollment Complete';
+        setTimeout(()=>window.location.href='/login',3000);
+      }else{
+        showMsg(`Sample ${sampleCount}/${REQUIRED} saved. Clear the box and type again.`,'success');
+        resetSample();
+      }
+    }else{throw new Error(data.error||'Failed');}
+  }catch(e){showMsg('Error submitting. Please try again.','error');submitBtn.disabled=false;}
+}
+
+function resetSample(){
+  ta.value='';ksBuffer=[];ksLastUp=null;submitBtn.disabled=true;ta.focus();
+  const wf=document.getElementById('waveform');if(wf) wf.innerHTML='';
+  const t=document.getElementById('ksTxt');
+  if(t) t.textContent='Begin typing to start capturing keystroke data';
+  setTimeout(()=>{const m=document.getElementById('msg');if(m)m.style.display='none';},3000);
+}
+
+function updateProgress(){
+  document.getElementById('currentCount').textContent=sampleCount;
+  document.getElementById('progressFill').style.width=(sampleCount/REQUIRED*100)+'%';
+  document.getElementById('progLabel').textContent=
+    sampleCount<REQUIRED?`${REQUIRED-sampleCount} more samples needed`:'Enrollment complete!';
+}
+
+function showMsg(msg,type){
+  const el=document.getElementById('msg');
+  el.innerHTML=msg;el.className='msg msg-'+type;el.style.display='block';
+}
+</script>
+</body>
+</html>

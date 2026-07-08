@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SecureBank — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-900:#1e3a8a;
+  --blue-bg:rgba(37,99,235,.07);--blue-border:rgba(37,99,235,.18);
+  --green:#10b981;--green-bg:rgba(16,185,129,.08);--green-border:rgba(16,185,129,.2);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.08);--red-border:rgba(239,68,68,.2);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,.08);
+  --bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;
+  --border:#e2e8f0;--border-2:#cbd5e1;
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:10px;--rl:14px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -1px rgba(0,0,0,.04);
+  --shadow-xl:0 20px 25px -5px rgba(0,0,0,.07),0 8px 10px -6px rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* Login screen */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(37,99,235,.09),transparent),
+    linear-gradient(rgba(37,99,235,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(37,99,235,.025) 1px,transparent 1px);
+  background-size:100%,36px 36px,36px 36px;
+}
+.login-wrap{width:100%;max-width:380px}
+.login-brand{text-align:center;margin-bottom:28px}
+.login-brand-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:52px;height:52px;border-radius:14px;margin-bottom:12px;
+  background:linear-gradient(145deg,var(--blue),var(--blue-900));
+  box-shadow:0 4px 16px rgba(37,99,235,.35)
+}
+.login-brand-icon svg{width:24px;height:24px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login-brand h1{font-size:1.4rem;font-weight:800;letter-spacing:-.4px;color:var(--text)}
+.login-brand h1 em{color:var(--blue);font-style:normal}
+.login-brand p{font-size:.78rem;color:var(--text-3);margin-top:4px}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  padding:28px 30px;box-shadow:var(--shadow-xl)}
+.restricted-badge{
+  display:flex;align-items:center;gap:6px;padding:9px 12px;
+  background:rgba(239,68,68,.06);border:1px solid var(--red-border);
+  border-radius:8px;margin-bottom:20px;font-size:.75rem;color:#dc2626;font-weight:500
+}
+.restricted-dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0}
+.fg{margin-bottom:14px}
+.lbl{display:block;font-size:.7rem;font-weight:600;color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.inp{
+  width:100%;padding:10px 13px;font-family:var(--font);font-size:.88rem;
+  color:var(--text);background:var(--surface-2);border:1.5px solid var(--border);
+  border-radius:var(--r);transition:all .15s;outline:none
+}
+.inp:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.inp::placeholder{color:var(--text-3)}
+.btn-login{
+  width:100%;padding:11px;font-family:var(--font);font-size:.88rem;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  border:none;border-radius:var(--r);cursor:pointer;
+  box-shadow:0 2px 10px rgba(37,99,235,.3);transition:all .15s;margin-top:4px
+}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,.4)}
+.err-msg{
+  display:none;margin-top:10px;padding:9px 12px;border-radius:var(--r);
+  font-size:.77rem;background:var(--red-bg);border:1px solid var(--red-border);
+  color:#dc2626;text-align:center
+}
+
+/* Admin panel */
+#adminPanel{display:none}
+.nav{
+  position:sticky;top:0;z-index:100;height:56px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 28px;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.05)
+}
+.nav-logo{display:flex;align-items:center;gap:9px}
+.nav-logo-icon{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(145deg,var(--blue),var(--blue-900));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(37,99,235,.3)
+}
+.nav-logo-icon svg{width:15px;height:15px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-logo-text{font-size:.95rem;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.nav-logo-text em{color:var(--blue);font-style:normal}
+.nav-r{display:flex;align-items:center;gap:10px}
+.admin-badge{
+  padding:3px 10px;border-radius:20px;font-size:.67rem;font-weight:700;
+  background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);
+  letter-spacing:.04em;text-transform:uppercase
+}
+.nav-btn{background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);
+  padding:5px 13px;border-radius:var(--r);font-size:.78rem;cursor:pointer;
+  font-family:var(--font);transition:all .15s;font-weight:500}
+.nav-btn:hover{border-color:#fca5a5;color:var(--red)}
+.nav-link-sm{font-size:.78rem;color:var(--text-3);text-decoration:none;transition:color .15s}
+.nav-link-sm:hover{color:var(--blue)}
+
+.main{max-width:1200px;margin:0 auto;padding:24px}
+.page-header{margin-bottom:22px}
+.page-header h2{font-size:1.3rem;font-weight:800;letter-spacing:-.3px}
+.page-header p{font-size:.8rem;color:var(--text-3);margin-top:3px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+@media(max-width:800px){.stats-grid{grid-template-columns:1fr 1fr}}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rl);padding:18px 20px;box-shadow:var(--shadow);
+  transition:transform .15s,box-shadow .15s
+}
+.stat-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.stat-icon{
+  width:36px;height:36px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;margin-bottom:12px
+}
+.stat-val{font-family:var(--mono);font-size:1.7rem;font-weight:700;line-height:1}
+.stat-lbl{font-size:.69rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{
+  padding:8px 16px;font-size:.82rem;font-weight:500;color:var(--text-3);
+  cursor:pointer;border:none;background:none;font-family:var(--font);
+  border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;border-radius:var(--r) var(--r) 0 0
+}
+.tab:hover{color:var(--text-2);background:var(--surface-2)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600;background:none}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  padding:20px;box-shadow:var(--shadow)}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-select{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);
+  padding:7px 11px;font-size:.78rem;color:var(--text-2);font-family:var(--font);
+  cursor:pointer;outline:none;transition:border-color .15s
+}
+.filter-select:focus{border-color:var(--blue)}
+.refresh-btn{
+  margin-left:auto;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--r);padding:7px 14px;font-size:.78rem;color:var(--text-2);
+  font-family:var(--font);cursor:pointer;transition:all .15s;font-weight:500
+}
+.refresh-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{
+  text-align:left;padding:10px 12px;font-size:.67rem;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.07em;border-bottom:2px solid var(--border);
+  font-weight:600;white-space:nowrap;background:var(--surface-2)
+}
+th:first-child{border-radius:var(--r) 0 0 0}
+th:last-child{border-radius:0 var(--r) 0 0}
+td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface-2)}
+.mono{font-family:var(--mono);font-size:.75rem;color:var(--text)}
+.empty-row{text-align:center;padding:32px;color:var(--text-3);font-size:.8rem}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:.68rem;font-weight:600}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.badge-green{background:var(--green-bg);color:#047857;border:1px solid var(--green-border)}
+.badge-green::before{background:var(--green)}
+.badge-red{background:var(--red-bg);color:#dc2626;border:1px solid var(--red-border)}
+.badge-red::before{background:var(--red)}
+.badge-amber{background:var(--amber-bg);color:#92400e;border:1px solid rgba(245,158,11,.3)}
+.badge-amber::before{background:var(--amber)}
+.badge-blue{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.badge-blue::before{background:var(--blue)}
+.badge-gray{background:var(--surface-2);color:var(--text-3);border:1px solid var(--border)}
+.badge-gray::before{background:var(--text-3)}
+
+/* Attack Simulator */
+.sim-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:720px){.sim-layout{grid-template-columns:1fr}}
+.sim-section-title{font-size:.7rem;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.sim-prompt{
+  font-size:.78rem;color:var(--text-3);font-family:var(--mono);
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);
+  padding:10px 13px;margin-bottom:10px;line-height:1.7;user-select:none;letter-spacing:.01em
+}
+.sim-textarea{
+  width:100%;min-height:88px;padding:11px 13px;font-family:var(--mono);font-size:.82rem;
+  color:var(--text);background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--r);resize:vertical;outline:none;transition:border-color .15s;line-height:1.5
+}
+.sim-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.sim-counter{font-size:.7rem;color:var(--text-3);margin-top:6px;font-family:var(--mono)}
+.sim-btn{
+  width:100%;margin-top:14px;padding:10px;font-family:var(--font);font-size:.85rem;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,#7c3aed,#5b21b6);
+  border:none;border-radius:var(--r);cursor:pointer;transition:all .15s;
+  box-shadow:0 2px 8px rgba(109,40,217,.28)
+}
+.sim-btn:hover:not([disabled]){transform:translateY(-1px);box-shadow:0 4px 14px rgba(109,40,217,.38)}
+.sim-btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.sim-results-placeholder{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;color:var(--text-3);font-size:.78rem;text-align:center;padding:40px 20px;min-height:280px
+}
+.verdict-box{
+  text-align:center;padding:20px 16px;border-radius:var(--r);margin-bottom:14px;border:2px solid
+}
+.verdict-box.blocked{background:var(--red-bg);border-color:var(--red-border)}
+.verdict-box.accepted{background:var(--green-bg);border-color:var(--green-border)}
+.verdict-text{font-size:1.1rem;font-weight:800;letter-spacing:-.3px;margin-top:8px}
+.verdict-box.blocked .verdict-text{color:#dc2626}
+.verdict-box.accepted .verdict-text{color:#047857}
+.verdict-sub{font-size:.73rem;margin-top:4px;color:var(--text-3)}
+.score-meter{margin-bottom:14px}
+.score-meter-labels{display:flex;justify-content:space-between;font-size:.67rem;color:var(--text-3);font-family:var(--mono);margin-bottom:5px}
+.score-track{height:7px;background:var(--border);border-radius:4px;position:relative}
+.score-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.score-tick{position:absolute;top:-4px;height:15px;width:2px;background:var(--amber);border-radius:1px}
+.score-tick-lbl{position:absolute;top:17px;font-size:.58rem;color:var(--amber);font-family:var(--mono);transform:translateX(-50%);white-space:nowrap}
+.feat-breakdown-title{font-size:.68rem;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.07em;margin:14px 0 6px}
+.feat-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:.73rem}
+.feat-row:last-child{border-bottom:none}
+.feat-name{color:var(--text-2);font-size:.7rem}
+.feat-z{font-family:var(--mono);font-weight:600;font-size:.72rem}
+.feat-z.z-low{color:var(--green)}
+.feat-z.z-mid{color:var(--amber)}
+.feat-z.z-high{color:var(--red)}
+
+/* Modal */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);
+  backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;padding:24px
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  width:100%;max-width:680px;max-height:80vh;overflow:hidden;
+  box-shadow:0 20px 40px rgba(0,0,0,.15);display:flex;flex-direction:column
+}
+.modal-head{
+  padding:18px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between
+}
+.modal-title{font-size:.95rem;font-weight:700;color:var(--text)}
+.modal-close{
+  width:28px;height:28px;border-radius:7px;border:none;background:var(--surface-2);
+  cursor:pointer;font-size:1rem;color:var(--text-3);display:flex;align-items:center;
+  justify-content:center;transition:all .15s
+}
+.modal-close:hover{background:var(--red-bg);color:var(--red)}
+.modal-body{padding:18px 22px;overflow-y:auto;flex:1}
+
+/* Timeline */
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;
+  width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-dot{
+  position:absolute;left:-24px;top:3px;width:14px;height:14px;
+  border-radius:50%;border:2px solid var(--surface);background:var(--border-2)
+}
+.tl-dot.success{background:var(--green)}
+.tl-dot.blocked{background:var(--red)}
+.tl-dot.failed{background:var(--amber)}
+.tl-dot.transfer{background:var(--blue)}
+.tl-dot.session{background:var(--red)}
+.tl-time{font-size:.68rem;color:var(--text-3);font-family:var(--mono);margin-bottom:3px}
+.tl-event{font-size:.8rem;font-weight:500;color:var(--text)}
+.tl-detail{font-size:.73rem;color:var(--text-3);margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="login-brand-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </div>
+      <h1>Secure<em>Bank</em> Admin</h1>
+      <p>Security Operations Centre</p>
+    </div>
+    <div class="login-card">
+      <div class="restricted-badge">
+        <span class="restricted-dot"></span>
+        Restricted access — administrators only
+      </div>
+      <div class="fg">
+        <label class="lbl" for="adminUser">Admin Username</label>
+        <input class="inp" type="text" id="adminUser" placeholder="Enter admin username" autocomplete="off"/>
+      </div>
+      <div class="fg" style="margin-bottom:18px">
+        <label class="lbl" for="adminPass">Admin Password</label>
+        <input class="inp" type="password" id="adminPass" placeholder="Enter admin password"/>
+      </div>
+      <button class="btn-login" onclick="adminLogin()">Access Admin Panel</button>
+      <div class="err-msg" id="loginErr">Invalid admin credentials. Access denied.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel">
+  <nav class="nav">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </div>
+      <span class="nav-logo-text">Secure<em>Bank</em> Admin</span>
+    </div>
+    <div class="nav-r">
+      <span class="admin-badge">Admin</span>
+      <a href="/dashboard" class="nav-link-sm">User App</a>
+      <button class="nav-btn" onclick="adminLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="page-header">
+      <h2>Security Operations Centre</h2>
+      <p>Real-time overview of users, authentication events, and biometric anomalies.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--blue-bg)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0112 0v2"/></svg>
+        </div>
+        <div class="stat-val" id="statTotal" style="color:var(--blue)">—</div>
+        <div class="stat-lbl">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--green-bg)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="stat-val" id="statEnrolled" style="color:var(--green)">—</div>
+        <div class="stat-lbl">Enrolled</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--amber-bg)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="stat-val" id="statEvents" style="color:var(--amber)">—</div>
+        <div class="stat-lbl">Total Events</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--red-bg)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="stat-val" id="statBlocked" style="color:var(--red)">—</div>
+        <div class="stat-lbl">Blocked Today</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('users')">Users</button>
+      <button class="tab" onclick="switchTab('logs')">Security Event Log</button>
+      <button class="tab" onclick="switchTab('attack')">Attack Simulator</button>
+    </div>
+
+    <div class="tab-content active" id="tab-users">
+      <div class="card">
+        <div class="filter-bar">
+          <select class="filter-select" id="enrollFilter" onchange="renderUsers()">
+            <option value="all">All Users</option>
+            <option value="enrolled">Enrolled Only</option>
+            <option value="not_enrolled">Not Enrolled</option>
+          </select>
+          <button class="refresh-btn" onclick="loadAll()">Refresh</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th><th>Full Name</th><th>Email</th>
+                <th>Biometrics</th><th>Balance</th><th>Account No.</th><th>Member Since</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"><tr><td colspan="7" class="empty-row">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-logs">
+      <div class="card">
+        <div class="filter-bar">
+          <select class="filter-select" id="logFilter" onchange="renderLogs()">
+            <option value="all">All Events</option>
+            <option value="login_success">Login Success</option>
+            <option value="login_failed">Login Failed</option>
+            <option value="login_blocked">Login Blocked</option>
+            <option value="transfer_blocked">Transfer Blocked</option>
+            <option value="session_terminated">Session Terminated</option>
+          </select>
+          <button class="refresh-btn" onclick="loadAll()">Refresh</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Timestamp</th><th>Username</th><th>Event</th><th>Score</th><th>Page</th></tr>
+            </thead>
+            <tbody id="logsBody"><tr><td colspan="5" class="empty-row">Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <div style="font-size:.73rem;color:var(--text-3);margin-top:12px;text-align:right" id="logCount"></div>
+      </div>
+    </div>
+  </div>
+
+    <div class="tab-content" id="tab-attack">
+      <div class="card">
+        <div style="margin-bottom:16px">
+          <div style="font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px">Impersonation Attack Simulator</div>
+          <div style="font-size:.78rem;color:var(--text-3)">Select an enrolled user, then type the prompt below. The system runs their biometric model against your typing to show whether it would block or accept the attacker.</div>
+        </div>
+        <div class="filter-bar" style="margin-bottom:16px">
+          <select class="filter-select" id="attackUserSelect" onchange="resetSimulator()">
+            <option value="">-- Select enrolled user --</option>
+          </select>
+        </div>
+        <div class="sim-layout">
+          <div>
+            <div class="sim-section-title">Type this phrase as the attacker</div>
+            <div class="sim-prompt">the quick brown fox jumps over the lazy dog and the cat sat on the mat near the old oak tree</div>
+            <textarea class="sim-textarea" id="simTyping" placeholder="Start typing the phrase above..." spellcheck="false" autocomplete="off"></textarea>
+            <div class="sim-counter" id="simCounter">Keystrokes captured: 0</div>
+            <button class="sim-btn" id="simBtn" onclick="runAttack()" disabled>Launch Attack</button>
+          </div>
+          <div id="simResults">
+            <div class="sim-results-placeholder">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Select a user and type the prompt,<br>then click Launch Attack</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- User Events Modal -->
+<div class="modal-overlay" id="eventsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Session Replay</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="timeline" id="eventTimeline">
+        <div style="color:var(--text-3);font-size:.8rem;padding:8px 0">Loading events...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let allUsers=[], allLogs=[];
+
+async function adminLogin(){
+  const u=document.getElementById('adminUser').value.trim();
+  const p=document.getElementById('adminPass').value;
+  const err=document.getElementById('loginErr');
+  err.style.display='none';
+  try{
+    const res=await fetch('/api/admin/login',{method:'POST',
+      headers:{'Content-Type':'application/json'},credentials:'include',
+      body:JSON.stringify({username:u,password:p})});
+    const d=await res.json();
+    if(!res.ok||!d.success){err.style.display='block';return;}
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    loadAll();
+    setInterval(loadAll, 30000);
+  }catch(e){err.style.display='block';}
+}
+
+async function adminLogout(){
+  await fetch('/api/admin/logout',{method:'POST',credentials:'include'});
+  location.reload();
+}
+
+async function loadAll(){
+  await Promise.all([loadStats(), loadUsers(), loadLogs()]);
+}
+
+async function loadStats(){
+  try{
+    const res=await fetch('/api/admin/stats',{credentials:'include'});
+    const d=await res.json();
+    document.getElementById('statTotal').textContent=d.total_users??'—';
+    document.getElementById('statEnrolled').textContent=d.enrolled_users??'—';
+    document.getElementById('statEvents').textContent=d.total_events??'—';
+    document.getElementById('statBlocked').textContent=d.blocked_today??'—';
+  }catch(e){}
+}
+
+async function loadUsers(){
+  try{
+    const res=await fetch('/api/admin/users',{credentials:'include'});
+    const d=await res.json();
+    allUsers=d.users||[];
+    renderUsers();
+    populateAttackDropdown();
+  }catch(e){}
+}
+
+async function loadLogs(){
+  try{
+    const res=await fetch('/api/admin/logs?per_page=200',{credentials:'include'});
+    const d=await res.json();
+    allLogs=d.logs||[];
+    document.getElementById('logCount').textContent=`Showing ${allLogs.length} of ${d.total} events`;
+    renderLogs();
+  }catch(e){}
+}
+
+function renderUsers(){
+  const filter=document.getElementById('enrollFilter').value;
+  let users=allUsers;
+  if(filter==='enrolled') users=users.filter(u=>u.enrolled);
+  if(filter==='not_enrolled') users=users.filter(u=>!u.enrolled);
+  const body=document.getElementById('usersBody');
+  if(!users.length){body.innerHTML='<tr><td colspan="7" class="empty-row">No users found</td></tr>';return;}
+  body.innerHTML=users.map(u=>`
+    <tr style="cursor:pointer" onclick="openUserEvents('${esc(u.username)}')">
+      <td class="mono" style="color:var(--blue);text-decoration:underline;text-underline-offset:2px">${esc(u.username)}</td>
+      <td style="font-weight:500;color:var(--text)">${esc(u.full_name||'—')}</td>
+      <td style="font-size:.75rem">${esc(u.email||'—')}</td>
+      <td>${u.enrolled
+        ? '<span class="badge badge-green">Enrolled</span>'
+        : '<span class="badge badge-red">Not Enrolled</span>'}</td>
+      <td class="mono">₹${Number(u.balance||0).toLocaleString('en-IN',{minimumFractionDigits:2})}</td>
+      <td class="mono">${esc(u.account_number||'—')}</td>
+      <td style="font-size:.73rem;color:var(--text-3)">${u.created_at?new Date(u.created_at).toLocaleDateString('en-IN'):'—'}</td>
+    </tr>`).join('');
+}
+
+function renderLogs(){
+  const filter=document.getElementById('logFilter').value;
+  let logs=allLogs;
+  if(filter!=='all') logs=logs.filter(l=>l.event_type===filter);
+  const body=document.getElementById('logsBody');
+  if(!logs.length){body.innerHTML='<tr><td colspan="5" class="empty-row">No events found</td></tr>';return;}
+  body.innerHTML=logs.map(l=>`
+    <tr>
+      <td class="mono" style="white-space:nowrap;color:var(--text-3)">${l.timestamp?new Date(l.timestamp).toLocaleString('en-IN'):'—'}</td>
+      <td class="mono">${esc(l.username||'—')}</td>
+      <td>${eventBadge(l.event_type)}</td>
+      <td class="mono">${l.score!=null?Number(l.score).toFixed(3):'—'}</td>
+      <td style="font-size:.73rem;color:var(--text-3)">${esc(l.page||'—')}</td>
+    </tr>`).join('');
+}
+
+function eventBadge(t){
+  const map={
+    login_success:   ['badge-green', 'Login Success'],
+    login_failed:    ['badge-red',   'Login Failed'],
+    login_blocked:   ['badge-red',   'Login Blocked'],
+    transfer_blocked:['badge-amber', 'Transfer Blocked'],
+    session_terminated:['badge-red', 'Session Terminated'],
+  };
+  const [cls,label]=map[t]||['badge-gray', t||'Unknown'];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const names=['users','logs','attack'];
+    t.classList.toggle('active', names[i]===name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+async function openUserEvents(username){
+  document.getElementById('modalTitle').textContent=`Session Replay — ${username}`;
+  document.getElementById('eventsModal').classList.add('open');
+  document.getElementById('eventTimeline').innerHTML='<div style="color:var(--text-3);font-size:.8rem;padding:8px 0">Loading...</div>';
+  try{
+    const res=await fetch(`/api/admin/user_events?username=${encodeURIComponent(username)}`,{credentials:'include'});
+    const d=await res.json();
+    const events=d.events||[];
+    const timeline=document.getElementById('eventTimeline');
+    if(!events.length){timeline.innerHTML='<div style="color:var(--text-3);font-size:.8rem">No events found for this user.</div>';return;}
+    const dotClass={
+      login_success:'success',login_failed:'failed',login_blocked:'blocked',
+      transfer_blocked:'transfer',session_terminated:'session'
+    };
+    const eventLabel={
+      login_success:'Login Successful',login_failed:'Login Failed',
+      login_blocked:'Login Blocked — Biometric Mismatch',
+      transfer_blocked:'Transfer Blocked — Biometric Mismatch',
+      session_terminated:'Session Terminated — Continuous Auth Anomaly'
+    };
+    timeline.innerHTML=events.map(e=>{
+      const dt=e.timestamp?new Date(e.timestamp).toLocaleString('en-IN'):'—';
+      const dc=dotClass[e.event_type]||'';
+      const lbl=eventLabel[e.event_type]||e.event_type;
+      const detail=e.score!=null?`Score: ${Number(e.score).toFixed(3)} · Page: ${e.page||'—'}`:`Page: ${e.page||'—'}`;
+      return `<div class="tl-item">
+        <div class="tl-dot ${dc}"></div>
+        <div class="tl-time">${dt}</div>
+        <div class="tl-event">${lbl}</div>
+        <div class="tl-detail">${detail}</div>
+      </div>`;
+    }).join('');
+  }catch(err){
+    document.getElementById('eventTimeline').innerHTML='<div style="color:var(--red);font-size:.8rem">Failed to load events.</div>';
+  }
+}
+
+function closeModal(){
+  document.getElementById('eventsModal').classList.remove('open');
+}
+document.getElementById('eventsModal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('eventsModal')) closeModal();
+});
+
+function esc(s){ const d=document.createElement('div');d.textContent=s;return d.innerHTML; }
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin();});
+
+// ── Attack Simulator ────────────────────────────────────────────────────────
+let simKeystrokes=[], simDownMap={};
+
+function populateAttackDropdown(){
+  const sel=document.getElementById('attackUserSelect');
+  const prev=sel.value;
+  const enrolled=allUsers.filter(u=>u.enrolled);
+  sel.innerHTML='<option value="">-- Select enrolled user --</option>'+
+    enrolled.map(u=>`<option value="${esc(u.username)}">${esc(u.username)} (${esc(u.full_name||'?')})</option>`).join('');
+  if(prev) sel.value=prev;
+}
+
+function resetSimulator(){
+  simKeystrokes=[]; simDownMap={};
+  const ta=document.getElementById('simTyping');
+  if(ta) ta.value='';
+  document.getElementById('simCounter').textContent='Keystrokes captured: 0';
+  document.getElementById('simBtn').disabled=true;
+  document.getElementById('simResults').innerHTML=`<div class="sim-results-placeholder">
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span>Select a user and type the prompt,<br>then click Launch Attack</span>
+  </div>`;
+}
+
+(function setupSimTyping(){
+  const ta=document.getElementById('simTyping');
+  if(!ta) return;
+  ta.addEventListener('keydown',e=>{
+    simDownMap[e.code]=performance.now();
+  });
+  ta.addEventListener('keyup',e=>{
+    const t0=simDownMap[e.code]; if(!t0) return;
+    const t1=performance.now();
+    const dwell=t1-t0;
+    const lastUp=simKeystrokes.length?simKeystrokes[simKeystrokes.length-1]._up:null;
+    const flight=lastUp!==null&&(t0-lastUp)>0?t0-lastUp:null;
+    simKeystrokes.push({key:e.key,dwellTime:dwell,flightTime:flight,_up:t1});
+    delete simDownMap[e.code];
+    const n=simKeystrokes.length;
+    document.getElementById('simCounter').textContent=`Keystrokes captured: ${n}`;
+    const hasUser=!!document.getElementById('attackUserSelect').value;
+    document.getElementById('simBtn').disabled=n<10||!hasUser;
+  });
+})();
+
+async function runAttack(){
+  const username=document.getElementById('attackUserSelect').value;
+  if(!username||simKeystrokes.length<5) return;
+  const btn=document.getElementById('simBtn');
+  btn.disabled=true; btn.textContent='Analyzing...';
+  try{
+    const payload=simKeystrokes.map(({key,dwellTime,flightTime})=>({key,dwellTime,flightTime}));
+    const res=await fetch('/api/admin/simulate_attack',{
+      method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',
+      body:JSON.stringify({username,keystrokes:payload})
+    });
+    const d=await res.json();
+    if(!res.ok){
+      document.getElementById('simResults').innerHTML=`<div style="color:var(--red);font-size:.82rem;padding:20px">${esc(d.error||'Error running simulation')}</div>`;
+      return;
+    }
+    renderAttackResult(d);
+  }catch(e){
+    document.getElementById('simResults').innerHTML=`<div style="color:var(--red);font-size:.82rem;padding:20px">Request failed — is the server running?</div>`;
+  }finally{
+    btn.disabled=false; btn.textContent='Launch Attack';
+  }
+}
+
+function renderAttackResult(d){
+  const blocked=d.blocked;
+  const score=d.raw_score;
+  const thresh=d.threshold;
+  // Map score from [-1,1] to [0%,100%] for the bar
+  const pct=Math.min(100,Math.max(0,((score+1)/2)*100)).toFixed(1);
+  const threshPct=Math.min(100,Math.max(0,((thresh+1)/2)*100)).toFixed(1);
+  const fillColor=blocked?'var(--red)':'var(--green)';
+
+  const verdictIcon=blocked
+    ?`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`
+    :`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+  const verdictLabel=blocked?'ATTACK BLOCKED':'SLIPPED THROUGH';
+  const verdictSub=blocked
+    ?'Biometric mismatch detected — imposter rejected by OC-SVM'
+    :'Typing pattern was close enough to bypass — model may need more training data';
+
+  const featureRows=(d.feature_analysis||[]).map(f=>{
+    const z=Number(f.z_score||0);
+    const zCls=z<1.5?'z-low':z<3?'z-mid':'z-high';
+    return `<div class="feat-row">
+      <span class="feat-name">${esc(f.label||f.feature)}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="mono" style="font-size:.67rem;color:var(--text-3)">${Number(f.value||0).toFixed(1)}</span>
+        <span class="feat-z ${zCls}">z=${z.toFixed(2)}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('simResults').innerHTML=`
+    <div class="verdict-box ${blocked?'blocked':'accepted'}">
+      ${verdictIcon}
+      <div class="verdict-text">${verdictLabel}</div>
+      <div class="verdict-sub">${verdictSub}</div>
+    </div>
+    <div class="score-meter">
+      <div class="score-meter-labels">
+        <span>Raw score: <strong style="font-family:var(--mono)">${score.toFixed(4)}</strong></span>
+        <span style="color:var(--amber)">Threshold: ${thresh.toFixed(4)}</span>
+      </div>
+      <div class="score-track">
+        <div class="score-fill" style="width:${pct}%;background:${fillColor}"></div>
+        <div class="score-tick" style="left:${threshPct}%">
+          <div class="score-tick-lbl">threshold</div>
+        </div>
+      </div>
+    </div>
+    ${d.bot_detected?`<div style="margin-bottom:12px"><span class="badge badge-amber">Bot-like pattern detected (CV=${d.bot_cv})</span></div>`:''}
+    ${featureRows?`<div class="feat-breakdown-title">Feature Z-Scores</div><div>${featureRows}</div>`:''}
+  `;
+}
+</script>
+</body>
+</html>
